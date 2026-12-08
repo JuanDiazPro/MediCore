@@ -7,24 +7,17 @@ export type Modulo =
   | 'seguimiento'
   | 'caja'
   | 'reportes'
-  | 'facturacion'
+  | 'auditoria'
   | 'configuracion'
   | 'acerca'
 
-/** Qué módulos ve cada rol (Documento técnico, sección 4). */
+/** Qué módulos ve cada rol. Cada rol tiene su operación específica. */
 export const MODULOS_POR_ROL: Record<Rol, Modulo[]> = {
-  admin: [
-    'tablero',
-    'agenda',
-    'pacientes',
-    'seguimiento',
-    'caja',
-    'reportes',
-    'facturacion',
-    'configuracion',
-    'acerca',
-  ],
+  // Administración solo supervisa, audita y configura.
+  admin: ['tablero', 'pacientes', 'reportes', 'auditoria', 'configuracion', 'acerca'],
+  // El médico solo ve su agenda, sus pacientes y su seguimiento clínico.
   medico: ['tablero', 'agenda', 'pacientes', 'seguimiento', 'acerca'],
+  // Recepción opera agenda, pacientes, llegadas, cobros y comunicación.
   recepcion: ['tablero', 'agenda', 'pacientes', 'seguimiento', 'caja', 'acerca'],
 }
 
@@ -32,15 +25,27 @@ export function puedeVer(rol: Rol, modulo: Modulo) {
   return MODULOS_POR_ROL[rol].includes(modulo)
 }
 
-/** Acciones finas dentro de los módulos. */
+/** Acciones finas. Cada acción pertenece a un solo rol operativo. */
 export const PERMISOS = {
-  editarPacientes: (rol: Rol) => rol === 'admin' || rol === 'recepcion',
-  atenderConsulta: (rol: Rol) => rol === 'medico' || rol === 'admin',
-  editarExpediente: (rol: Rol) => rol === 'medico' || rol === 'admin',
-  cobrar: (rol: Rol) => rol === 'admin' || rol === 'recepcion',
-  enviarCampanas: (rol: Rol) => rol === 'admin' || rol === 'recepcion',
-  registrarLlegada: (rol: Rol) => rol === 'admin' || rol === 'recepcion',
-  validarPase: (rol: Rol) => rol === 'medico' || rol === 'admin',
-  verFacturacion: (rol: Rol) => rol === 'admin',
+  // Recepción
+  editarPacientes: (rol: Rol) => rol === 'recepcion',
+  crearCitas: (rol: Rol) => rol === 'recepcion',
+  editarCitas: (rol: Rol) => rol === 'recepcion',
+  cobrar: (rol: Rol) => rol === 'recepcion',
+  enviarCampanas: (rol: Rol) => rol === 'recepcion',
+  enviarRecordatorios: (rol: Rol) => rol === 'recepcion',
+  registrarLlegada: (rol: Rol) => rol === 'recepcion',
+  cerrarCaja: (rol: Rol) => rol === 'recepcion',
+
+  // Médico
+  atenderConsulta: (rol: Rol) => rol === 'medico',
+  editarExpediente: (rol: Rol) => rol === 'medico',
+  validarPase: (rol: Rol) => rol === 'medico',
+  crearPlanes: (rol: Rol) => rol === 'medico',
+  editarPlanes: (rol: Rol) => rol === 'medico',
+
+  // Administración
+  verReportes: (rol: Rol) => rol === 'admin',
+  verAuditoria: (rol: Rol) => rol === 'admin',
   archivarCitas: (rol: Rol) => rol === 'admin',
 }

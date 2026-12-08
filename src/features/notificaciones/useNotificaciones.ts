@@ -7,6 +7,7 @@ import { usePagos } from '@/features/caja/usePagos'
 
 export function useNotificaciones() {
   const usuario = useUsuario()
+  const esRecepcion = usuario.rol === 'recepcion'
   const medicoId = usuario.rol === 'medico' ? usuario.medicoId : undefined
   const hoy = startOfDay(new Date())
   const manana = addDays(hoy, 1)
@@ -18,33 +19,45 @@ export function useNotificaciones() {
     hasta: manana.toISOString(),
     medicoId,
   })
-  const citasManana = useCitas({
-    desde: manana.toISOString(),
-    hasta: pasado.toISOString(),
-    medicoId,
-  })
-  const citasMes = useCitas({
-    desde: mes.toISOString(),
-    hasta: manana.toISOString(),
-    medicoId,
-    estados: ['asistio'],
-  })
-  const pagosMes = usePagos({ desde: mes.toISOString(), hasta: manana.toISOString(), medicoId })
+  const citasManana = useCitas(
+    {
+      desde: manana.toISOString(),
+      hasta: pasado.toISOString(),
+      medicoId,
+    },
+    esRecepcion,
+  )
+  const citasMes = useCitas(
+    {
+      desde: mes.toISOString(),
+      hasta: manana.toISOString(),
+      medicoId,
+      estados: ['asistio'],
+    },
+    esRecepcion,
+  )
+  const pagosMes = usePagos(
+    { desde: mes.toISOString(), hasta: manana.toISOString(), medicoId },
+    esRecepcion,
+  )
 
   return useMemo(() => {
+    const citasDeHoy = (citasHoy.data ?? []).filter((c) => c.estado !== 'cancelada')
     const cobradas = new Set((pagosMes.data ?? []).map((p) => p.citaId).filter(Boolean))
     const porCobrar = (citasMes.data ?? []).filter((c) => !cobradas.has(c.id))
     const recordatorios = (citasManana.data ?? []).filter(
       (c) => c.estado !== 'cancelada' && !c.recordatorioEnviado,
     )
-    const citasDeHoy = (citasHoy.data ?? []).filter((c) => c.estado !== 'cancelada')
+    const pasesPendientes = citasDeHoy.filter((c) => c.llegadaEn && !c.paseValidadoEn).length
     return {
       citasHoy: citasDeHoy.length,
-      porCobrar: porCobrar.length,
-      recordatorios: recordatorios.length,
-      total: porCobrar.length + recordatorios.length,
+      porCobrar: esRecepcion ? porCobrar.length : 0,
+      recordatorios: esRecepcion ? recordatorios.length : 0,
+      pasesPendientes,
+      total: esRecepcion ? porCobrar.length + recordatorios.length : pasesPendientes,
       cargando:
-        citasHoy.isPending || citasManana.isPending || citasMes.isPending || pagosMes.isPending,
+        citasHoy.isPending ||
+        (esRecepcion && (citasManana.isPending || citasMes.isPending || pagosMes.isPending)),
     }
   }, [
     citasHoy.data,
@@ -55,5 +68,6 @@ export function useNotificaciones() {
     citasMes.isPending,
     pagosMes.data,
     pagosMes.isPending,
+    esRecepcion,
   ])
 }

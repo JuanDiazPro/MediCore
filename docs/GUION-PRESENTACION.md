@@ -26,7 +26,8 @@ Guion para presentar MediCore en la negociación. Sitio: https://juandiazpro.git
 
 - Inicia sesión como **Recepción**.
 - Señala el menú: Tablero, Agenda, Pacientes, Seguimiento y Caja.
-- Menciona que administración además ve Reportes, Facturación y Configuración.
+- Menciona que administración solo ve Tablero, Pacientes (lectura), Reportes, Auditar y Configuración: no agenda, no caja y no seguimiento operativo.
+- > "Cada rol tiene su operación: recepción no atiende consultas, médico no cobra ni agenda, y administración no opera; solo audita."
 
 ## 3. Recepción: llegada, pago y pase (1 min 30 s)
 
@@ -56,17 +57,18 @@ Guion para presentar MediCore en la negociación. Sitio: https://juandiazpro.git
 - Elige **Tarjeta** → **Cobrar y descargar recibo** (PDF con folio).
 - Muestra el **corte de caja** por método y abre **Cerrar caja** para capturar el efectivo contado.
 
-## 6. Administración: valor y control (1 min 30 s)
+## 6. Administración: auditar sin operar (1 min 30 s)
 
 - Entra como **Administración**.
 - **Tablero**: citas de hoy, ocupación, inasistencia e ingresos del mes. Señala la caída de inasistencias después de los recordatorios.
-- **Facturación**:
-  - **Cuentas** con pagos, cuentas por cobrar y resumen por médico.
-  - **Exportar cuentas** → PDF o Excel con 4 hojas para el contador.
-  - **Auditoría**: citas sin pase, llegadas sin consulta, atenciones sin pago, cobros sin cita y diferencias de caja.
-  - **Arqueos**: cierres de caja y diferencias.
+- **Auditar**:
+  - **Resumen** con citas, llegadas, pases validados, consultas, cobros y hallazgos.
+  - **Hallazgos**: citas sin pase, llegadas sin consulta, atenciones sin pago, cobros sin cita y diferencias de caja.
+  - **Citas y pases**: quién registró la llegada, qué pase se generó y quién lo validó.
+  - **Cobros**, **Consultas**, **Planes**, **Comunicación** y **Bitácora**: quién cobró, qué se diagnosticó, qué seguimiento y mensajes quedaron, y quién hizo cada cambio.
+  - **Cuentas**: pagos, cuentas por cobrar y exportación a PDF/Excel para revisión del contador.
 - **Configuración → Avanzado**: archivo lógico de citas por año y restablecimiento de datos.
-- > "La operación deja rastro: pase, foto, folio, pago o cuenta por cobrar, y un reporte de discrepancias."
+- > "Administración no agenda, no cobra y no atiende: solo revisa la operación y detecta discrepancias."
 
 ## 7. Cierre (20 s)
 
@@ -84,4 +86,5 @@ Guion para presentar MediCore en la negociación. Sitio: https://juandiazpro.git
 | ¿Cumple la NOM-004/NOM-024?    | La estructura imita el expediente; el cumplimiento formal es parte del producto real.               |
 | ¿Factura CFDI?                 | No. Los recibos son comprobantes internos; el producto real se integraría con un PAC.               |
 | ¿Cómo evitan el fraude?        | Pase con folio y foto, validación del médico, pago o cuenta por cobrar, auditoría y arqueo de caja. |
+| ¿Quién cobra y agenda?         | Solo recepción. El médico ve su agenda en lectura y administración no opera.                        |
 | ¿Los cambios se comparten?     | Sí, entre pestañas del mismo navegador. Para dispositivos distintos se necesitaría un backend.      |

@@ -13,7 +13,7 @@ import {
 import { Label } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
-import { useDatosFacturacion } from '@/features/facturacion/useFacturacion'
+import { useDatosFacturacion } from '@/features/auditoria/useFacturacion'
 import { useClinica } from '@/hooks/useCatalogos'
 import { formatearMoneda } from '@/lib/formato'
 
@@ -60,7 +60,10 @@ export function ExportarCuentasDialogo({
     try {
       if (tipo === 'pdf') {
         const { crearCuentasPdf, descargar } = await import('@/lib/pdf')
-        descargar(crearCuentasPdf(clinica, datos, desde, hasta), `cuentas-${desde}-a-${hasta}.pdf`)
+        descargar(
+          crearCuentasPdf(clinica, datos, desde, hasta),
+          `auditoria-${desde}-a-${hasta}.pdf`,
+        )
       } else {
         const { descargarCuentasExcel } = await import('@/lib/excel')
         await descargarCuentasExcel(datos, clinica, desde, hasta)
@@ -83,9 +86,9 @@ export function ExportarCuentasDialogo({
     <Dialog open={abierto} onOpenChange={(v) => !v && alCerrar()}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Exportar cuentas</DialogTitle>
+          <DialogTitle>Exportar reporte de auditoría</DialogTitle>
           <DialogDescription>
-            Relación de ingresos, cuentas por cobrar y resumen por médico y servicio.
+            Incluye pagos, cuentas por cobrar y resumen por médico y servicio del periodo.
           </DialogDescription>
         </DialogHeader>
 

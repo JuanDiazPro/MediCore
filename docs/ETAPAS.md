@@ -294,7 +294,7 @@ Cada etapa se sube directo a `main` (sin ramas ni PR, por decisión del equipo) 
 - Interfaz en modo producción: sin franja ni marcas DEMO; PDFs, recibos, recetas y reportes con acabado profesional.
 - Login por credenciales, sin accesos rápidos; 3 usuarios autorizados.
 - Sincronización de datos entre pestañas del mismo navegador.
-- Módulo de facturación con exportación PDF/Excel, auditoría y arqueos.
+- Panel **Auditar** con hallazgos, citas y pases, cobros, consultas, bitácora, cuentas y exportación PDF/Excel.
 - Pase de llegada con foto opcional, validación del médico y reglas de consulta.
 - Archivado lógico de citas por año y muestra histórica.
 - Migración de datos v4 → v5 conservando la información local.
@@ -307,4 +307,4 @@ Cada etapa se sube directo a `main` (sin ramas ni PR, por decisión del equipo) 
 - 2026-11-17: Etapa 1 terminada; se adopta el sistema visual nuevo (turquesa/azul marino, Inter).
 - 2026-11-17: El equipo decide trabajar directo en `main`, sin ramas ni PR.
 - 2026-11-18: Etapas 2 a 9 terminadas. Pendientes opcionales: modo oscuro y Playwright.
-- 2026-12-08: Etapa 10 terminada. La interfaz pasa a modo producción, se agrega facturación, control de llegada, auditoría, arqueo y archivado.
+- 2026-12-08: Etapa 10 terminada. La interfaz pasa a modo producción, se agrega auditoría, control de llegada, arqueo y archivado, con separación estricta de roles.

@@ -22,7 +22,8 @@ Documentos fuente (en `docs/`):
 3. **Nunca subas secretos** (tokens, llaves o contraseñas reales). Las credenciales de `credenciales.txt` son de demostración y están a la vista a propósito.
 4. La interfaz se presenta en **modo producción**: sin franja ni marcas DEMO. Los datos siguen siendo simulados y no deben usarse con información real. Cualquier aviso de demostración, si se agrega, debe ser discreto y solo para documentación interna.
 5. **Control operativo:** toda consulta nueva requiere llegada registrada y pase validado por el médico. Las citas no se borran físicamente; se archivan por año.
-6. Las pantallas **nunca** acceden a datos directamente: siempre pasan por la **capa de servicios** (`src/services/<entidad>/<entidad>.service.ts` define el contrato y `<entidad>.mock.ts` lo implementa con latencia simulada). Así el backend real se podrá conectar después sin tocar la UI.
+6. **Separación estricta de roles:** recepción opera agenda, pacientes, llegadas, cobros y comunicación; médico atiende consultas, edita expediente y da seguimiento clínico; administración solo audita, reporta y configura. Ningún rol ejecuta acciones de otro.
+7. Las pantallas **nunca** acceden a datos directamente: siempre pasan por la **capa de servicios** (`src/services/<entidad>/<entidad>.service.ts` define el contrato y `<entidad>.mock.ts` lo implementa con latencia simulada). Así el backend real se podrá conectar después sin tocar la UI.
 
 ## Stack
 
@@ -56,7 +57,7 @@ npm run preview      # previsualizar el build
 src/
   app/          arranque, rutas, layout, providers
   components/   ui/ (shadcn), layout/, charts/
-  features/     auth, dashboard, agenda, pacientes, expediente, consultas, seguimiento, caja, reportes, facturacion, configuracion, notificaciones
+  features/     auth, dashboard, agenda, pacientes, expediente, consultas, seguimiento, caja, reportes, auditoria, configuracion, notificaciones
   services/     contratos + implementación simulada (*.mock.ts)
   mocks/        generador de datos semilla (Faker con semilla fija) y catálogos (CIE-10 de ejemplo, servicios)
   types/        modelo de datos (Clinica, Usuario, Medico, Paciente, Cita, Consulta, Receta, PlanSeguimiento, Pago, Servicio)

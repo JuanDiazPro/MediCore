@@ -101,6 +101,6 @@ describe('facturación', () => {
     )
     const doc = crearCuentasPdf(bd.clinica, datos, desde, hasta)
     expect(doc.getNumberOfPages()).toBeGreaterThan(0)
-    expect(doc.output()).toContain('Cuentas')
+    expect(doc.output()).toContain('auditor')
   })
 })

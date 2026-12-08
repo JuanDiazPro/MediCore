@@ -133,5 +133,5 @@ export async function descargarCuentasExcel(
       columns: [{ width: 30 }, { width: 18 }, { width: 16 }, { width: 16 }, { width: 16 }],
       stickyRowsCount: 1,
     },
-  ]).toFile(`cuentas-${desde}-a-${hasta}.xlsx`)
+  ]).toFile(`auditoria-${desde}-a-${hasta}.xlsx`)
 }

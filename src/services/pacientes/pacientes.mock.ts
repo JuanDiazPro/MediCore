@@ -99,4 +99,10 @@ export const pacientesService: PacientesService = {
         .sort((a, b) => b.fecha.localeCompare(a.fecha)),
     )
   },
+  async listarBitacora() {
+    await simularLatencia()
+    return structuredClone(
+      (await obtenerBD()).bitacora.sort((a, b) => b.fecha.localeCompare(a.fecha)),
+    )
+  },
 }

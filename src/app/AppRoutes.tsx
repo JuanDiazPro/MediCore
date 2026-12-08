@@ -28,8 +28,8 @@ const Tablero = lazy(() =>
 const Reportes = lazy(() =>
   import('@/features/reportes/Reportes').then((m) => ({ default: m.Reportes })),
 )
-const Facturacion = lazy(() =>
-  import('@/features/facturacion/Facturacion').then((m) => ({ default: m.Facturacion })),
+const Auditoria = lazy(() =>
+  import('@/features/auditoria/Auditoria').then((m) => ({ default: m.Auditoria })),
 )
 const Configuracion = lazy(() =>
   import('@/features/configuracion/Configuracion').then((m) => ({ default: m.Configuracion })),
@@ -123,13 +123,14 @@ export function AppRoutes() {
           }
         />
         <Route
-          path="/facturacion"
+          path="/auditoria"
           element={
-            <Modulo modulo="facturacion">
-              <Facturacion />
+            <Modulo modulo="auditoria">
+              <Auditoria />
             </Modulo>
           }
         />
+        <Route path="/facturacion" element={<Navigate to="/auditoria" replace />} />
         <Route
           path="/configuracion"
           element={

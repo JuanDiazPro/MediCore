@@ -56,6 +56,50 @@ describe('rutas', () => {
     expect(await screen.findByText(/no tiene acceso/i)).toBeInTheDocument()
   })
 
+  it('administración solo ve auditoría, reportes y configuración', async () => {
+    const bd = generarBaseDatos({ hoy: new Date(2026, 10, 17), pacientes: 30 })
+    useSesion.getState().iniciar(bd.usuarios[0])
+    renderApp('/tablero')
+    const menu = await screen.findAllByRole('navigation', { name: /menú principal/i })
+    const enlaces = within(menu[0])
+      .getAllByRole('link')
+      .map((a) => a.textContent)
+    expect(enlaces).toEqual(
+      expect.arrayContaining(['Tablero', 'Pacientes', 'Reportes', 'Auditar', 'Configuración']),
+    )
+    expect(enlaces).not.toContain('Agenda')
+    expect(enlaces).not.toContain('Caja')
+    expect(enlaces).not.toContain('Seguimiento')
+  })
+
+  it('administración no puede entrar a la agenda', async () => {
+    const bd = generarBaseDatos({ hoy: new Date(2026, 10, 17), pacientes: 30 })
+    useSesion.getState().iniciar(bd.usuarios[0])
+    renderApp('/agenda')
+    expect(await screen.findByText(/no tiene acceso/i)).toBeInTheDocument()
+  })
+
+  it('el médico no puede crear citas desde la agenda', async () => {
+    const bd = generarBaseDatos({ hoy: new Date(2026, 10, 17), pacientes: 30 })
+    useSesion.getState().iniciar(bd.usuarios[1])
+    renderApp('/agenda')
+    expect(
+      await screen.findByRole('heading', { name: /agenda/i }, { timeout: 5000 }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /nueva cita/i })).not.toBeInTheDocument()
+  })
+
+  it('el médico no ve las tareas de recepción en seguimiento', async () => {
+    const bd = generarBaseDatos({ hoy: new Date(2026, 10, 17), pacientes: 30 })
+    useSesion.getState().iniciar(bd.usuarios[1])
+    renderApp('/seguimiento')
+    expect(
+      await screen.findByRole('heading', { name: /seguimiento activo/i }, { timeout: 5000 }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: /citas de mañana/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: /bandeja/i })).not.toBeInTheDocument()
+  })
+
   it('administración ve el archivo de citas en Configuración', async () => {
     const bd = generarBaseDatos({ hoy: new Date(2026, 10, 17), pacientes: 30 })
     useSesion.getState().iniciar(bd.usuarios[0])

@@ -65,6 +65,11 @@ export function useDatosAuditoria(desde: string, hasta: string) {
 
   return {
     hallazgos,
+    citas: citas.data ?? [],
+    consultas: consultas.data ?? [],
+    pagos: pagos.data ?? [],
+    arqueos: arqueos.data ?? [],
+    clinica: clinica.data,
     cargando:
       citas.isPending ||
       consultas.isPending ||

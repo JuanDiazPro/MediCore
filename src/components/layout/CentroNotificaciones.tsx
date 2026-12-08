@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bell, BellRing, CalendarDays, Receipt } from 'lucide-react'
+import { Bell, BellRing, CalendarDays, Receipt, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router'
 
 import {
@@ -9,26 +9,35 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { useUsuario } from '@/features/auth/sesion'
 import { useNotificaciones } from '@/features/notificaciones/useNotificaciones'
 import { cn } from '@/lib/utils'
 
-const FILAS = [
+type Clave = 'citasHoy' | 'porCobrar' | 'recordatorios' | 'pasesPendientes'
+
+const FILAS_RECEPCION: {
+  clave: Clave
+  titulo: string
+  detalle: string
+  ruta: string
+  icono: typeof CalendarDays
+}[] = [
   {
-    clave: 'citasHoy' as const,
+    clave: 'citasHoy',
     titulo: 'Citas de hoy',
     detalle: 'Agenda del día',
     ruta: '/agenda',
     icono: CalendarDays,
   },
   {
-    clave: 'porCobrar' as const,
+    clave: 'porCobrar',
     titulo: 'Cuentas por cobrar',
     detalle: 'Citas atendidas sin pago',
     ruta: '/caja',
     icono: Receipt,
   },
   {
-    clave: 'recordatorios' as const,
+    clave: 'recordatorios',
     titulo: 'Recordatorios de mañana',
     detalle: 'Pacientes por confirmar',
     ruta: '/seguimiento',
@@ -36,9 +45,28 @@ const FILAS = [
   },
 ]
 
+const FILAS_MEDICO: typeof FILAS_RECEPCION = [
+  {
+    clave: 'citasHoy',
+    titulo: 'Mis citas de hoy',
+    detalle: 'Agenda del día',
+    ruta: '/agenda',
+    icono: CalendarDays,
+  },
+  {
+    clave: 'pasesPendientes',
+    titulo: 'Pases por validar',
+    detalle: 'Pacientes en sala',
+    ruta: '/agenda',
+    icono: ShieldCheck,
+  },
+]
+
 export function CentroNotificaciones() {
   const [abierto, setAbierto] = useState(false)
+  const usuario = useUsuario()
   const resumen = useNotificaciones()
+  const filas = usuario.rol === 'medico' ? FILAS_MEDICO : FILAS_RECEPCION
 
   return (
     <>
@@ -59,13 +87,17 @@ export function CentroNotificaciones() {
       <Dialog open={abierto} onOpenChange={setAbierto}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Notificaciones</DialogTitle>
+            <DialogTitle>
+              {usuario.rol === 'medico' ? 'Mi actividad' : 'Notificaciones'}
+            </DialogTitle>
             <DialogDescription>
-              Resumen operativo de la clínica. Se actualiza con la agenda y la caja.
+              {usuario.rol === 'medico'
+                ? 'Tus citas y pases pendientes de validar.'
+                : 'Resumen operativo de tu turno en la clínica.'}
             </DialogDescription>
           </DialogHeader>
           <div className="divide-y divide-border">
-            {FILAS.map(({ clave, titulo, detalle, ruta, icono: Icono }) => (
+            {filas.map(({ clave, titulo, detalle, ruta, icono: Icono }) => (
               <Link
                 key={clave}
                 to={ruta}

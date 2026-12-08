@@ -27,4 +27,6 @@ export interface PacientesService {
   crear(datos: NuevoPaciente): Promise<Paciente>
   actualizar(id: string, cambios: Partial<NuevoPaciente>): Promise<Paciente>
   bitacora(pacienteId: string): Promise<EntradaBitacora[]>
+  /** Bitácora global para el panel de auditoría. */
+  listarBitacora(): Promise<EntradaBitacora[]>
 }

@@ -38,6 +38,7 @@ import {
 import type { CanalMensaje } from '@/types'
 
 function CitasManana() {
+  const usuario = useUsuario()
   const citas = useCitasManana()
   const recordar = useRecordarManana()
   const { porId: pacientes } = usePacientesIndice()
@@ -58,34 +59,36 @@ function CitasManana() {
             {citas.data.length} citas · {sinRecordatorio} sin recordatorio
           </CardDescription>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <div className="sm:w-40">
-            <Select
-              aria-label="Canal"
-              value={canal}
-              onChange={(e) => setCanal(e.target.value as CanalMensaje)}
+        {PERMISOS.enviarRecordatorios(usuario.rol) && (
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="sm:w-40">
+              <Select
+                aria-label="Canal"
+                value={canal}
+                onChange={(e) => setCanal(e.target.value as CanalMensaje)}
+              >
+                <option value="whatsapp">WhatsApp</option>
+                <option value="sms">SMS</option>
+                <option value="correo">Correo</option>
+              </Select>
+            </div>
+            <Button
+              disabled={sinRecordatorio === 0 || recordar.isPending}
+              onClick={() =>
+                recordar.mutate(canal, {
+                  onSuccess: (n) =>
+                    toast.mensaje(
+                      `${n} recordatorios enviados por ${ETIQUETA_CANAL[canal]}`,
+                      'Los pacientes recibirán el aviso de su cita de mañana.',
+                    ),
+                })
+              }
             >
-              <option value="whatsapp">WhatsApp</option>
-              <option value="sms">SMS</option>
-              <option value="correo">Correo</option>
-            </Select>
+              <Send />
+              {recordar.isPending ? 'Enviando…' : 'Recordar a todos'}
+            </Button>
           </div>
-          <Button
-            disabled={sinRecordatorio === 0 || recordar.isPending}
-            onClick={() =>
-              recordar.mutate(canal, {
-                onSuccess: (n) =>
-                  toast.mensaje(
-                    `${n} recordatorios enviados por ${ETIQUETA_CANAL[canal]}`,
-                    'Los pacientes recibirán el aviso de su cita de mañana.',
-                  ),
-              })
-            }
-          >
-            <Send />
-            {recordar.isPending ? 'Enviando…' : 'Recordar a todos'}
-          </Button>
-        </div>
+        )}
       </CardHeader>
       {citas.data.length === 0 ? (
         <Vacio icono={CalendarClock} titulo="No hay citas para mañana" />
@@ -128,6 +131,7 @@ const FILTROS: { valor: Vencimiento | 'todos'; etiqueta: string }[] = [
 
 export function Seguimiento() {
   const usuario = useUsuario()
+  const esRecepcion = usuario.rol === 'recepcion'
   const medicoId = usuario.rol === 'medico' ? usuario.medicoId : undefined
   const planes = usePlanes({ medicoId })
   const [filtro, setFiltro] = useState<Vencimiento | 'todos'>('vencido')
@@ -178,20 +182,24 @@ export function Seguimiento() {
             <HeartPulse />
             Por contactar
           </TabsTrigger>
-          <TabsTrigger value="manana">
-            <CalendarCheck />
-            Citas de mañana
-          </TabsTrigger>
+          {esRecepcion && (
+            <TabsTrigger value="manana">
+              <CalendarCheck />
+              Citas de mañana
+            </TabsTrigger>
+          )}
           {PERMISOS.enviarCampanas(usuario.rol) && (
             <TabsTrigger value="campanas">
               <Megaphone />
               Campañas
             </TabsTrigger>
           )}
-          <TabsTrigger value="bandeja">
-            <Inbox />
-            Bandeja
-          </TabsTrigger>
+          {esRecepcion && (
+            <TabsTrigger value="bandeja">
+              <Inbox />
+              Bandeja
+            </TabsTrigger>
+          )}
         </TabsList>
 
         <TabsContent value="planes">
@@ -220,19 +228,23 @@ export function Seguimiento() {
             )}
           </Card>
         </TabsContent>
-        <TabsContent value="manana">
-          <CitasManana />
-        </TabsContent>
+        {esRecepcion && (
+          <TabsContent value="manana">
+            <CitasManana />
+          </TabsContent>
+        )}
         {PERMISOS.enviarCampanas(usuario.rol) && (
           <TabsContent value="campanas">
             <Campanas />
           </TabsContent>
         )}
-        <TabsContent value="bandeja">
-          <Card>
-            <Bandeja />
-          </Card>
-        </TabsContent>
+        {esRecepcion && (
+          <TabsContent value="bandeja">
+            <Card>
+              <Bandeja />
+            </Card>
+          </TabsContent>
+        )}
       </Tabs>
     </>
   )

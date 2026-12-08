@@ -344,7 +344,7 @@ export function crearCuentasPdf(
   hasta: string,
 ) {
   const doc = new jsPDF({ unit: 'mm', format: 'letter', orientation: 'landscape' })
-  encabezado(doc, clinica, 'Cuentas para el contador')
+  encabezado(doc, clinica, 'Reporte de auditoría')
   let y = 40
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(10)

@@ -118,7 +118,7 @@ export function AppLayout() {
                 </span>
                 Sistema en línea
               </span>
-              <CentroNotificaciones />
+              {usuario.rol !== 'admin' && <CentroNotificaciones />}
               <div className="flex items-center gap-2 rounded-full bg-white py-1 pr-1 pl-1 shadow-soft sm:gap-3 sm:pr-4">
                 <span className="grid size-9 place-items-center rounded-full bg-brand-soft text-sm font-bold text-brand-hover">
                   {iniciales(usuario.nombre)}

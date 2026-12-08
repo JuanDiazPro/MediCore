@@ -54,6 +54,7 @@ function Dato({
 }
 
 function ProximasCitas({ pacienteId }: { pacienteId: string }) {
+  const usuario = useUsuario()
   const [desde] = useState(() => new Date().toISOString())
   const citas = useCitas({ pacienteId, desde, estados: ['pendiente', 'confirmada'] })
   const { porId: medicos } = useMedicos()
@@ -62,12 +63,14 @@ function ProximasCitas({ pacienteId }: { pacienteId: string }) {
     <Card>
       <CardHeader className="flex-row items-center justify-between">
         <CardTitle>Próximas citas</CardTitle>
-        <Button asChild size="sm" variant="secondary">
-          <Link to={`/agenda?paciente=${pacienteId}`}>
-            <CalendarPlus />
-            Agendar
-          </Link>
-        </Button>
+        {PERMISOS.crearCitas(usuario.rol) && (
+          <Button asChild size="sm" variant="secondary">
+            <Link to={`/agenda?paciente=${pacienteId}`}>
+              <CalendarPlus />
+              Agendar
+            </Link>
+          </Button>
+        )}
       </CardHeader>
       {citas.isPending ? (
         <Cargando filas={2} />
@@ -107,6 +110,11 @@ export function PacienteFicha({
   const [params, setParams] = useSearchParams()
   const pestana = params.get('tab') ?? 'datos'
   const usuario = useUsuario()
+  const pestanaActiva =
+    (usuario.rol === 'medico' && pestana === 'pagos') ||
+    (usuario.rol === 'admin' && pestana === 'seguimiento')
+      ? 'datos'
+      : pestana
   const consulta = usePaciente(id)
   const { porId: medicos } = useMedicos()
   const [editar, setEditar] = useState(false)
@@ -161,7 +169,7 @@ export function PacienteFicha({
       </Card>
 
       <Tabs
-        value={pestana}
+        value={pestanaActiva}
         onValueChange={(v) => setParams(v === 'datos' ? {} : { tab: v }, { replace: true })}
       >
         <TabsList>
@@ -173,14 +181,18 @@ export function PacienteFicha({
             <FileText />
             Expediente
           </TabsTrigger>
-          <TabsTrigger value="pagos">
-            <Wallet />
-            Pagos
-          </TabsTrigger>
-          <TabsTrigger value="seguimiento">
-            <HeartPulse />
-            Seguimiento
-          </TabsTrigger>
+          {usuario.rol !== 'medico' && (
+            <TabsTrigger value="pagos">
+              <Wallet />
+              Pagos
+            </TabsTrigger>
+          )}
+          {usuario.rol !== 'admin' && (
+            <TabsTrigger value="seguimiento">
+              <HeartPulse />
+              Seguimiento
+            </TabsTrigger>
+          )}
         </TabsList>
 
         <TabsContent value="datos" className="grid gap-6 lg:grid-cols-2">
@@ -214,10 +226,14 @@ export function PacienteFicha({
         <TabsContent value="expediente">
           {expediente ? expediente(p.id) : <Proximamente />}
         </TabsContent>
-        <TabsContent value="pagos">{pagos ? pagos(p.id) : <Proximamente />}</TabsContent>
-        <TabsContent value="seguimiento">
-          {seguimiento ? seguimiento(p.id) : <Proximamente />}
-        </TabsContent>
+        {usuario.rol !== 'medico' && (
+          <TabsContent value="pagos">{pagos ? pagos(p.id) : <Proximamente />}</TabsContent>
+        )}
+        {usuario.rol !== 'admin' && (
+          <TabsContent value="seguimiento">
+            {seguimiento ? seguimiento(p.id) : <Proximamente />}
+          </TabsContent>
+        )}
       </Tabs>
 
       <PacienteFormulario abierto={editar} alCambiar={setEditar} paciente={p} />

@@ -5,8 +5,8 @@ import {
   Info,
   LayoutDashboard,
   type LucideIcon,
-  ReceiptText,
   Settings,
+  ShieldCheck,
   Users,
   Wallet,
 } from 'lucide-react'
@@ -28,7 +28,7 @@ export const MENU: ItemMenu[] = [
   { modulo: 'seguimiento', ruta: '/seguimiento', etiqueta: 'Seguimiento', icono: HeartPulse },
   { modulo: 'caja', ruta: '/caja', etiqueta: 'Caja', icono: Wallet },
   { modulo: 'reportes', ruta: '/reportes', etiqueta: 'Reportes', icono: ChartColumn },
-  { modulo: 'facturacion', ruta: '/facturacion', etiqueta: 'Facturación', icono: ReceiptText },
+  { modulo: 'auditoria', ruta: '/auditoria', etiqueta: 'Auditar', icono: ShieldCheck },
   { modulo: 'configuracion', ruta: '/configuracion', etiqueta: 'Configuración', icono: Settings },
   { modulo: 'acerca', ruta: '/acerca', etiqueta: 'Acerca de', icono: Info },
 ]

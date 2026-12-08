@@ -1,6 +1,6 @@
 # MediCore
 
-**MediCore** es una plataforma SaaS para la gestión integral de clínicas privadas: agenda de citas, expediente clínico electrónico, consultas, seguimiento activo de pacientes, caja, facturación y reportes. Es un proyecto de **Yocoyasoft**.
+**MediCore** es una plataforma SaaS para la gestión integral de clínicas privadas: agenda de citas, expediente clínico electrónico, consultas, seguimiento activo de pacientes, caja, auditoría y reportes. Es un proyecto de **Yocoyasoft**.
 
 - 🌐 **Sitio:** https://juandiazpro.github.io/MediCore/
 - 🎤 **Guion de presentación:** [`docs/GUION-PRESENTACION.md`](docs/GUION-PRESENTACION.md)
@@ -15,27 +15,27 @@
 
 Entra al sistema con uno de los 3 usuarios autorizados:
 
-| Rol            | Usuario                 | Contraseña       | Qué puede hacer                                     |
-| -------------- | ----------------------- | ---------------- | --------------------------------------------------- |
-| Administración | `admin@medicore.mx`     | `Admin2026!`     | Todo: tablero, reportes, facturación, configuración |
-| Médico         | `medico@medicore.mx`    | `Medico2026!`    | Su agenda, sus pacientes, consultas y recetas       |
-| Recepción      | `recepcion@medicore.mx` | `Recepcion2026!` | Agenda de todos, pacientes, llegadas, cobros        |
+| Rol            | Usuario                 | Contraseña       | Qué puede hacer                                                              |
+| -------------- | ----------------------- | ---------------- | ---------------------------------------------------------------------------- |
+| Administración | `admin@medicore.mx`     | `Admin2026!`     | Auditar, reportes, configuración y consulta del padrón (solo lectura)        |
+| Médico         | `medico@medicore.mx`    | `Medico2026!`    | Su agenda (solo lectura), sus pacientes, expediente, consultas y seguimiento |
+| Recepción      | `recepcion@medicore.mx` | `Recepcion2026!` | Agenda, pacientes, llegadas, cobros, caja y recordatorios                    |
 
 Los cambios se guardan en este navegador y se comparten entre pestañas. En **Configuración → Avanzado** se pueden restablecer los datos.
 
 ## Módulos
 
-| Módulo                | Qué muestra                                                                                  |
-| --------------------- | -------------------------------------------------------------------------------------------- |
-| Tablero               | Indicadores y gráficas según el rol; impacto de los recordatorios en la inasistencia         |
-| Agenda                | Día, semana y mes; color por médico; arrastrar y soltar con validación de empalmes y horario |
-| Pacientes             | Búsqueda, filtros, alta y edición, ficha con pestañas                                        |
-| Expediente y consulta | Historia clínica, nota SOAP, CIE-10, receta en PDF, línea de tiempo y bitácora               |
-| Seguimiento           | Controles vencidos, recordatorios (WhatsApp, SMS, correo), campañas y bandeja                |
-| Caja                  | Cobros, recibo en PDF con folio, corte del día y arqueo                                      |
-| Reportes              | Ingresos por médico y servicio, inasistencias por mes, exportación a PDF                     |
-| Facturación           | Cuentas para el contador en PDF/Excel, auditoría operativa y arqueos                         |
-| Configuración         | Datos de la clínica, horarios, servicios, archivo de citas y restablecimiento de datos       |
+| Módulo                | Qué muestra                                                                              |
+| --------------------- | ---------------------------------------------------------------------------------------- |
+| Tablero               | Indicadores y gráficas según el rol; impacto de los recordatorios en la inasistencia     |
+| Agenda                | Recepción agenda y mueve; el médico consulta su agenda en modo lectura                   |
+| Pacientes             | Recepción da alta y edita; médico y administración consultan según su alcance            |
+| Expediente y consulta | Historia clínica, nota SOAP, CIE-10, receta en PDF, línea de tiempo y bitácora           |
+| Seguimiento           | El médico crea y cierra planes; recepción envía recordatorios, campañas y agenda         |
+| Caja                  | Cobros, recibo en PDF con folio, corte del día y arqueo                                  |
+| Reportes              | Ingresos por médico y servicio, inasistencias por mes, exportación a PDF                 |
+| Auditar               | Auditoría de hallazgos, citas y pases, cobros, consultas, planes, comunicación y cuentas |
+| Configuración         | Datos de la clínica, horarios, servicios, archivo de citas y restablecimiento de datos   |
 
 | Agenda                              | Consulta                                    | Seguimiento                                   |
 | ----------------------------------- | ------------------------------------------- | --------------------------------------------- |

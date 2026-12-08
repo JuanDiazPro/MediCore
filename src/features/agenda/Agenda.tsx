@@ -24,6 +24,7 @@ import { toast } from '@/components/ui/toast'
 import { CitaDetalle } from '@/features/agenda/CitaDetalle'
 import { CitaFormulario, type ValoresIniciales } from '@/features/agenda/CitaFormulario'
 import { useCitas, useMoverCita } from '@/features/agenda/useCitas'
+import { PERMISOS } from '@/features/auth/permisos'
 import { useUsuario } from '@/features/auth/sesion'
 import { useMedicos, usePacientesIndice, useServicios } from '@/hooks/useCatalogos'
 import { COLOR_ESTADO, ETIQUETA_ESTADO } from '@/lib/estados'
@@ -66,6 +67,8 @@ function ContenidoEvento({ event, view }: EventContentArg) {
 
 export function Agenda() {
   const usuario = useUsuario()
+  const puedeEditar = PERMISOS.editarCitas(usuario.rol)
+  const esMedico = usuario.rol === 'medico'
   const [params, setParams] = useSearchParams()
   const pacienteInicial = params.get('paciente') ?? undefined
   const [medicoId, setMedicoId] = useState(usuario.rol === 'medico' ? (usuario.medicoId ?? '') : '')
@@ -73,6 +76,7 @@ export function Agenda() {
   const [rango, setRango] = useState<{ desde: string; hasta: string } | null>(null)
   const [detalle, setDetalle] = useState<string | null>(null)
   const [nueva, setNueva] = useState<ValoresIniciales | null>(() => {
+    if (!puedeEditar) return null
     if (params.get('nueva'))
       return { medicoId: usuario.rol === 'medico' ? usuario.medicoId : undefined }
     return pacienteInicial ? { pacienteId: pacienteInicial } : null
@@ -104,7 +108,7 @@ export function Agenda() {
             backgroundColor: `${color}26`,
             borderColor: color,
             textColor: '#0F2A44',
-            editable: c.estado === 'pendiente' || c.estado === 'confirmada',
+            editable: puedeEditar && (c.estado === 'pendiente' || c.estado === 'confirmada'),
             classNames: [`cita-${c.estado}`],
             extendedProps: {
               estado: c.estado,
@@ -114,7 +118,7 @@ export function Agenda() {
             },
           }
         }),
-    [citas.data, medicosPorId, pacientes, servicios, verCanceladas],
+    [citas.data, medicosPorId, pacientes, servicios, verCanceladas, puedeEditar],
   )
 
   const medicoSeleccionado = medicosPorId.get(medicoId)
@@ -127,6 +131,7 @@ export function Agenda() {
     : { daysOfWeek: [1, 2, 3, 4, 5, 6], startTime: '08:00', endTime: '20:00' }
 
   const alSoltar = (info: EventDropArg) => {
+    if (!puedeEditar) return
     mover.mutate(
       {
         id: info.event.id,
@@ -147,28 +152,43 @@ export function Agenda() {
     <>
       <PageHeader
         titulo="Agenda"
-        descripcion="Arrastra una cita para reprogramarla o selecciona un horario libre para agendar."
+        descripcion={
+          puedeEditar
+            ? 'Arrastra una cita para reprogramarla o selecciona un horario libre para agendar.'
+            : 'Consulta tu agenda. Recepción administra las citas y las llegadas.'
+        }
         acciones={
-          <Button onClick={() => setNueva({ medicoId: medicoId || undefined })}>
-            <Plus />
-            Nueva cita
-          </Button>
+          puedeEditar ? (
+            <Button onClick={() => setNueva({ medicoId: medicoId || undefined })}>
+              <Plus />
+              Nueva cita
+            </Button>
+          ) : undefined
         }
       />
 
       <Card className="gap-5 p-4 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex flex-col gap-1.5 lg:w-80">
-            <Label htmlFor="a-medico">Médico</Label>
-            <Select id="a-medico" value={medicoId} onChange={(e) => setMedicoId(e.target.value)}>
-              <option value="">Todos los médicos</option>
-              {medicos.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.nombre} · {m.especialidad}
-                </option>
-              ))}
-            </Select>
-          </div>
+          {esMedico ? (
+            <div className="flex flex-col gap-1.5 lg:w-80">
+              <Label>Mi agenda</Label>
+              <p className="flex h-11 items-center rounded-xl border border-border bg-white px-4 font-semibold text-navy">
+                {medicosPorId.get(medicoId)?.nombre ?? 'Médico'}
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-1.5 lg:w-80">
+              <Label htmlFor="a-medico">Médico</Label>
+              <Select id="a-medico" value={medicoId} onChange={(e) => setMedicoId(e.target.value)}>
+                <option value="">Todos los médicos</option>
+                {medicos.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.nombre} · {m.especialidad}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
             {(['pendiente', 'confirmada', 'asistio', 'no_asistio'] as EstadoCita[]).map((e) => (
               <span key={e} className="inline-flex items-center gap-1.5">
@@ -192,7 +212,7 @@ export function Agenda() {
           </div>
         </div>
 
-        {!medicoId && (
+        {!esMedico && !medicoId && (
           <div className="flex flex-wrap gap-2">
             {medicos.map((m) => (
               <button
@@ -235,7 +255,7 @@ export function Agenda() {
             nowIndicator
             hiddenDays={[0]}
             businessHours={horarioLaboral}
-            selectable
+            selectable={puedeEditar}
             selectMirror
             eventDurationEditable={false}
             dayMaxEvents={3}
@@ -252,6 +272,7 @@ export function Agenda() {
               )
             }
             select={(arg: DateSelectArg) => {
+              if (!puedeEditar) return
               setNueva({ inicio: arg.start, medicoId: medicoId || undefined })
               arg.view.calendar.unselect()
             }}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { addDays, format, startOfDay, startOfMonth, startOfWeek, subMonths } from 'date-fns'
 import { es } from 'date-fns/locale'
 import {
@@ -8,9 +8,9 @@ import {
   CalendarCheck,
   CalendarDays,
   CircleDollarSign,
-  FileDown,
   Gauge,
   Receipt,
+  ShieldCheck,
   Stethoscope,
   TrendingDown,
   UserX,
@@ -34,7 +34,6 @@ import { Button } from '@/components/ui/button'
 import { Card, CardHeader, CardTitle } from '@/components/ui/card'
 import { useUsuario } from '@/features/auth/sesion'
 import { useDatosTablero } from '@/features/dashboard/useDatosTablero'
-import { ExportarCuentasDialogo } from '@/features/facturacion/ExportarCuentasDialogo'
 import { usePlanes } from '@/features/seguimiento/useSeguimiento'
 import { useMedicos, usePacientesIndice, useServicios } from '@/hooks/useCatalogos'
 import { ETIQUETA_ROL } from '@/lib/estados'
@@ -135,7 +134,6 @@ function CitasDelDia({
 function TableroAdmin() {
   const r = useRangos()
   const d = useDatosTablero()
-  const [exportar, setExportar] = useState(false)
 
   const kpis = useMemo(() => {
     const hoy = d.citas.filter((c) => entre(c.inicio, r.hoy, r.manana) && c.estado !== 'cancelada')
@@ -199,50 +197,25 @@ function TableroAdmin() {
       </div>
 
       <Card className="flex-col gap-4 bg-navy text-white sm:flex-row sm:items-center">
-        <IconCircle icon={Receipt} className="bg-white/10 text-brand" />
+        <IconCircle icon={ShieldCheck} className="bg-white/10 text-brand" />
         <div className="flex-1">
-          <p className="text-lg font-bold">Cuentas listas para el contador</p>
+          <p className="text-lg font-bold">Panel de auditoría</p>
           <p className="text-sm text-white/70">
-            Exporta el periodo en PDF o Excel con pagos, cuentas por cobrar y resumen por médico.
+            Revisa llegadas, pases, cobros, consultas, bitácora y cuentas de la clínica.
           </p>
         </div>
         <Button
+          asChild
           size="lg"
           variant="secondary"
           className="border-white/30 bg-white/10 text-white hover:bg-white/20"
-          onClick={() => setExportar(true)}
         >
-          <FileDown />
-          Exportar cuentas
+          <Link to="/auditoria">
+            <ShieldCheck />
+            Abrir auditoría
+          </Link>
         </Button>
       </Card>
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Button asChild variant="secondary" size="lg">
-          <Link to="/agenda?nueva=1">
-            <CalendarDays />
-            Nueva cita
-          </Link>
-        </Button>
-        <Button asChild variant="secondary" size="lg">
-          <Link to="/pacientes?nuevo=1">
-            <Users />
-            Nuevo paciente
-          </Link>
-        </Button>
-        <Button asChild variant="secondary" size="lg">
-          <Link to="/caja?cobrar=1">
-            <Receipt />
-            Registrar cobro
-          </Link>
-        </Button>
-        <Button asChild variant="secondary" size="lg">
-          <Link to="/facturacion">
-            <FileDown />
-            Facturación
-          </Link>
-        </Button>
-      </div>
 
       {impacto && (
         <Card className="flex-col gap-4 bg-navy text-white sm:flex-row sm:items-center">
@@ -262,8 +235,8 @@ function TableroAdmin() {
             variant="secondary"
             className="border-white/30 bg-white/10 text-white hover:bg-white/20"
           >
-            <Link to="/seguimiento">
-              Ver seguimiento
+            <Link to="/auditoria">
+              Revisar auditoría
               <ArrowRight />
             </Link>
           </Button>
@@ -344,8 +317,6 @@ function TableroAdmin() {
           />
         </TarjetaGrafica>
       </div>
-
-      <ExportarCuentasDialogo abierto={exportar} alCerrar={() => setExportar(false)} />
     </div>
   )
 }

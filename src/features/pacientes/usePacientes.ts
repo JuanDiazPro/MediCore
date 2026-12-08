@@ -19,6 +19,13 @@ export function usePaciente(id: string | undefined) {
   })
 }
 
+export function useBitacoraGlobal() {
+  return useQuery({
+    queryKey: [...CLAVES.bitacora, 'todas'],
+    queryFn: () => pacientesService.listarBitacora(),
+  })
+}
+
 export function useGuardarPaciente() {
   const qc = useQueryClient()
   return useMutation({

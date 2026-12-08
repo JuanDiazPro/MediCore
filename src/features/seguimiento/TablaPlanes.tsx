@@ -6,6 +6,8 @@ import { Avatar } from '@/components/layout/Avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
+import { PERMISOS } from '@/features/auth/permisos'
+import { useUsuario } from '@/features/auth/sesion'
 import { PlanFormulario } from '@/features/seguimiento/PlanFormulario'
 import { RecordatorioDialogo } from '@/features/seguimiento/RecordatorioDialogo'
 import { useCerrarPlan } from '@/features/seguimiento/useSeguimiento'
@@ -31,6 +33,10 @@ export function TablaPlanes({
   planes: PlanSeguimiento[]
   mostrarPaciente?: boolean
 }) {
+  const usuario = useUsuario()
+  const puedeRecordar = PERMISOS.enviarRecordatorios(usuario.rol)
+  const puedeAgendar = PERMISOS.crearCitas(usuario.rol)
+  const puedeEditarPlan = PERMISOS.editarPlanes(usuario.rol)
   const { porId: pacientes } = usePacientesIndice()
   const { porId: medicos } = useMedicos()
   const cerrar = useCerrarPlan()
@@ -73,37 +79,45 @@ export function TablaPlanes({
                 <EstadoPlan plan={plan} />
                 {plan.estado === 'activo' && (
                   <>
-                    <Button size="sm" onClick={() => setRecordar(plan)} disabled={!p}>
-                      <BellRing />
-                      Recordar
-                    </Button>
-                    <Button asChild size="sm" variant="secondary">
-                      <Link to={`/agenda?paciente=${plan.pacienteId}`}>
-                        <CalendarPlus />
-                        Agendar
-                      </Link>
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      aria-label="Editar plan"
-                      onClick={() => setEditar(plan)}
-                    >
-                      <Pencil className="size-4" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      aria-label="Cerrar plan"
-                      disabled={cerrar.isPending}
-                      onClick={() =>
-                        cerrar.mutate(plan.id, {
-                          onSuccess: () => toast.exito('Plan cerrado', plan.motivo),
-                        })
-                      }
-                    >
-                      <CheckCheck className="size-4" />
-                    </Button>
+                    {puedeRecordar && (
+                      <Button size="sm" onClick={() => setRecordar(plan)} disabled={!p}>
+                        <BellRing />
+                        Recordar
+                      </Button>
+                    )}
+                    {puedeAgendar && (
+                      <Button asChild size="sm" variant="secondary">
+                        <Link to={`/agenda?paciente=${plan.pacienteId}`}>
+                          <CalendarPlus />
+                          Agendar
+                        </Link>
+                      </Button>
+                    )}
+                    {puedeEditarPlan && (
+                      <>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          aria-label="Editar plan"
+                          onClick={() => setEditar(plan)}
+                        >
+                          <Pencil className="size-4" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          aria-label="Cerrar plan"
+                          disabled={cerrar.isPending}
+                          onClick={() =>
+                            cerrar.mutate(plan.id, {
+                              onSuccess: () => toast.exito('Plan cerrado', plan.motivo),
+                            })
+                          }
+                        >
+                          <CheckCheck className="size-4" />
+                        </Button>
+                      </>
+                    )}
                   </>
                 )}
               </div>
@@ -111,12 +125,14 @@ export function TablaPlanes({
           )
         })}
       </ul>
-      <RecordatorioDialogo
-        paciente={recordar ? (pacientes.get(recordar.pacienteId) ?? null) : null}
-        plan={recordar ?? undefined}
-        alCerrar={() => setRecordar(null)}
-      />
-      {editar && (
+      {puedeRecordar && (
+        <RecordatorioDialogo
+          paciente={recordar ? (pacientes.get(recordar.pacienteId) ?? null) : null}
+          plan={recordar ?? undefined}
+          alCerrar={() => setRecordar(null)}
+        />
+      )}
+      {puedeEditarPlan && editar && (
         <PlanFormulario
           abierto={!!editar}
           alCambiar={(v) => !v && setEditar(null)}

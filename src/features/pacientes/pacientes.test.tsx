@@ -68,6 +68,7 @@ describe('pantalla de pacientes', () => {
   })
 
   it('el formulario muestra errores y registra un paciente nuevo', async () => {
+    useSesion.getState().iniciar(bd.usuarios[2])
     const usuario = userEvent.setup()
     renderApp('/pacientes')
     await usuario.click(await screen.findByRole('button', { name: /nuevo paciente/i }))

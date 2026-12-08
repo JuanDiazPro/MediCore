@@ -2,15 +2,15 @@ MediCore — Credenciales de acceso
 Sistema: Clínica MediCore
 Versión: 1.0.0
 
-Administración
+Administración (auditoría, reportes y configuración)
   Correo: admin@medicore.mx
   Contraseña: Admin2026!
 
-Médico
+Médico (agenda en lectura, consultas y expediente)
   Correo: medico@medicore.mx
   Contraseña: Medico2026!
 
-Recepción
+Recepción (agenda, pacientes, llegadas y cobros)
   Correo: recepcion@medicore.mx
   Contraseña: Recepcion2026!
 

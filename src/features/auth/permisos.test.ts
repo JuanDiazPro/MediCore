@@ -1,25 +1,58 @@
 import { MODULOS_POR_ROL, PERMISOS, puedeVer } from '@/features/auth/permisos'
 
-describe('permisos de menú por rol', () => {
-  it('administración ve todo', () => {
-    expect(MODULOS_POR_ROL.admin).toHaveLength(9)
+describe('separación estricta de roles', () => {
+  it('administración solo supervisa, audita y configura', () => {
+    expect(MODULOS_POR_ROL.admin).toHaveLength(6)
+    expect(puedeVer('admin', 'reportes')).toBe(true)
+    expect(puedeVer('admin', 'auditoria')).toBe(true)
     expect(puedeVer('admin', 'configuracion')).toBe(true)
-    expect(puedeVer('admin', 'facturacion')).toBe(true)
+    expect(puedeVer('admin', 'pacientes')).toBe(true)
+    expect(puedeVer('admin', 'agenda')).toBe(false)
+    expect(puedeVer('admin', 'seguimiento')).toBe(false)
+    expect(puedeVer('admin', 'caja')).toBe(false)
+    expect(PERMISOS.editarPacientes('admin')).toBe(false)
+    expect(PERMISOS.crearCitas('admin')).toBe(false)
+    expect(PERMISOS.cobrar('admin')).toBe(false)
+    expect(PERMISOS.verAuditoria('admin')).toBe(true)
   })
 
-  it('el médico no ve caja, reportes ni configuración', () => {
+  it('el médico solo atiende, valida pases y da seguimiento clínico', () => {
+    expect(MODULOS_POR_ROL.medico).toHaveLength(5)
     expect(puedeVer('medico', 'agenda')).toBe(true)
+    expect(puedeVer('medico', 'seguimiento')).toBe(true)
     expect(puedeVer('medico', 'caja')).toBe(false)
     expect(puedeVer('medico', 'reportes')).toBe(false)
-    expect(puedeVer('medico', 'facturacion')).toBe(false)
+    expect(puedeVer('medico', 'auditoria')).toBe(false)
     expect(puedeVer('medico', 'configuracion')).toBe(false)
+    expect(PERMISOS.atenderConsulta('medico')).toBe(true)
+    expect(PERMISOS.validarPase('medico')).toBe(true)
+    expect(PERMISOS.editarExpediente('medico')).toBe(true)
+    expect(PERMISOS.crearPlanes('medico')).toBe(true)
+    expect(PERMISOS.editarCitas('medico')).toBe(false)
+    expect(PERMISOS.editarPacientes('medico')).toBe(false)
+    expect(PERMISOS.cobrar('medico')).toBe(false)
+    expect(PERMISOS.registrarLlegada('medico')).toBe(false)
+    expect(PERMISOS.enviarRecordatorios('medico')).toBe(false)
   })
 
-  it('recepción cobra pero no atiende consultas ni ve reportes', () => {
+  it('recepción opera agenda, pacientes, llegadas, caja y comunicación', () => {
+    expect(MODULOS_POR_ROL.recepcion).toHaveLength(6)
+    expect(puedeVer('recepcion', 'agenda')).toBe(true)
+    expect(puedeVer('recepcion', 'pacientes')).toBe(true)
     expect(puedeVer('recepcion', 'caja')).toBe(true)
     expect(puedeVer('recepcion', 'reportes')).toBe(false)
-    expect(puedeVer('recepcion', 'facturacion')).toBe(false)
+    expect(puedeVer('recepcion', 'auditoria')).toBe(false)
+    expect(puedeVer('recepcion', 'configuracion')).toBe(false)
+    expect(PERMISOS.crearCitas('recepcion')).toBe(true)
+    expect(PERMISOS.editarPacientes('recepcion')).toBe(true)
+    expect(PERMISOS.registrarLlegada('recepcion')).toBe(true)
     expect(PERMISOS.cobrar('recepcion')).toBe(true)
+    expect(PERMISOS.cerrarCaja('recepcion')).toBe(true)
+    expect(PERMISOS.enviarRecordatorios('recepcion')).toBe(true)
+    expect(PERMISOS.enviarCampanas('recepcion')).toBe(true)
     expect(PERMISOS.atenderConsulta('recepcion')).toBe(false)
+    expect(PERMISOS.validarPase('recepcion')).toBe(false)
+    expect(PERMISOS.editarExpediente('recepcion')).toBe(false)
+    expect(PERMISOS.crearPlanes('recepcion')).toBe(false)
   })
 })

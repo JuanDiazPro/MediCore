@@ -29,7 +29,9 @@ export function PacientesLista() {
   const [medicoId, setMedicoId] = useState('')
   const [contacto, setContacto] = useState<FiltroContacto>('todos')
   const [pagina, setPagina] = useState(1)
-  const [nuevo, setNuevo] = useState(() => params.get('nuevo') === '1')
+  const [nuevo, setNuevo] = useState(
+    () => params.get('nuevo') === '1' && PERMISOS.editarPacientes(usuario.rol),
+  )
   const busqueda = useDebounce(texto)
   const { porId: medicos, data: listaMedicos = [] } = useMedicos()
 

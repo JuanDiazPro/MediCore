@@ -7,7 +7,6 @@ import {
   Printer,
   ShieldCheck,
   Stethoscope,
-  UserCheck,
   UserX,
   XCircle,
 } from 'lucide-react'
@@ -52,7 +51,10 @@ export function CitaDetalle({ citaId, alCerrar }: { citaId: string | null; alCer
   const pago = pagos.data?.[0]
   const enSala = !!cita?.llegadaEn
   const paseValidado = !!cita?.paseValidadoEn
-  const puedeVerPase = usuario.rol === 'admin' || usuario.rol === 'recepcion'
+  const puedeOperar = PERMISOS.editarCitas(usuario.rol)
+  const puedeVerPase = PERMISOS.registrarLlegada(usuario.rol)
+  const puedeAtender = PERMISOS.atenderConsulta(usuario.rol)
+  const puedeRecordar = PERMISOS.enviarRecordatorios(usuario.rol)
 
   const aEstado = (estado: EstadoCita) =>
     cita &&
@@ -66,8 +68,7 @@ export function CitaDetalle({ citaId, alCerrar }: { citaId: string | null; alCer
 
   const puede = (e: EstadoCita) => !!cita && cita.estado !== e && puedeCambiarEstado(cita.estado, e)
   const activa = cita && (cita.estado === 'pendiente' || cita.estado === 'confirmada')
-  const puedeLlegada =
-    !!cita && PERMISOS.registrarLlegada(usuario.rol) && !enSala && cita.estado !== 'cancelada'
+  const puedeLlegada = !!cita && puedeVerPase && !enSala && cita.estado !== 'cancelada'
 
   return (
     <>
@@ -75,7 +76,7 @@ export function CitaDetalle({ citaId, alCerrar }: { citaId: string | null; alCer
         <DialogContent lado="derecha" aria-describedby="detalle-cita-desc">
           <DialogTitle>Detalle de la cita</DialogTitle>
           <DialogDescription id="detalle-cita-desc" className="-mt-3">
-            Control de llegada, cobro y acciones de la consulta.
+            Detalle de la cita y acciones de la consulta.
           </DialogDescription>
           {!cita || !paciente ? (
             <p className="text-muted-foreground">Cargando…</p>
@@ -184,9 +185,11 @@ export function CitaDetalle({ citaId, alCerrar }: { citaId: string | null; alCer
                     </p>
                   )}
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="rounded-full bg-white px-3 py-1 font-semibold text-navy">
-                      {pago ? `Pagado: ${formatearMoneda(pago.monto)}` : 'Pago pendiente'}
-                    </span>
+                    {puedeVerPase && (
+                      <span className="rounded-full bg-white px-3 py-1 font-semibold text-navy">
+                        {pago ? `Pagado: ${formatearMoneda(pago.monto)}` : 'Pago pendiente'}
+                      </span>
+                    )}
                     <span className="rounded-full bg-white px-3 py-1 font-semibold text-navy">
                       {paseValidado ? 'Validado por el médico' : 'Pendiente de validar'}
                     </span>
@@ -202,23 +205,13 @@ export function CitaDetalle({ citaId, alCerrar }: { citaId: string | null; alCer
               )}
 
               <div className="grid gap-2 sm:grid-cols-2">
-                {puede('confirmada') && (
+                {puedeOperar && puede('confirmada') && (
                   <Button onClick={() => aEstado('confirmada')} disabled={cambiar.isPending}>
                     <CheckCircle2 />
                     Confirmar
                   </Button>
                 )}
-                {puede('asistio') && enSala && (
-                  <Button
-                    variant="secondary"
-                    onClick={() => aEstado('asistio')}
-                    disabled={cambiar.isPending}
-                  >
-                    <UserCheck />
-                    Asistió
-                  </Button>
-                )}
-                {puede('no_asistio') && (
+                {puedeOperar && puede('no_asistio') && (
                   <Button
                     variant="secondary"
                     onClick={() => aEstado('no_asistio')}
@@ -228,13 +221,13 @@ export function CitaDetalle({ citaId, alCerrar }: { citaId: string | null; alCer
                     No asistió
                   </Button>
                 )}
-                {activa && (
+                {puedeOperar && activa && (
                   <Button variant="secondary" onClick={() => setReprogramar(true)}>
                     <CalendarClock />
                     Reprogramar
                   </Button>
                 )}
-                {activa && !cita.recordatorioEnviado && (
+                {puedeRecordar && activa && !cita.recordatorioEnviado && (
                   <Button
                     variant="secondary"
                     disabled={recordar.isPending}
@@ -252,26 +245,27 @@ export function CitaDetalle({ citaId, alCerrar }: { citaId: string | null; alCer
                     Enviar recordatorio
                   </Button>
                 )}
-                {cita.estado === 'cancelada' ? (
-                  <Button variant="secondary" onClick={() => aEstado('pendiente')}>
-                    Reactivar
-                  </Button>
-                ) : (
-                  puede('cancelada') && (
-                    <Button
-                      variant="ghost"
-                      className="text-red-600"
-                      onClick={() => aEstado('cancelada')}
-                    >
-                      <XCircle />
-                      Cancelar cita
+                {puedeOperar &&
+                  (cita.estado === 'cancelada' ? (
+                    <Button variant="secondary" onClick={() => aEstado('pendiente')}>
+                      Reactivar
                     </Button>
-                  )
-                )}
+                  ) : (
+                    puede('cancelada') && (
+                      <Button
+                        variant="ghost"
+                        className="text-red-600"
+                        onClick={() => aEstado('cancelada')}
+                      >
+                        <XCircle />
+                        Cancelar cita
+                      </Button>
+                    )
+                  ))}
               </div>
 
               <div className="mt-auto flex flex-col gap-2 border-t border-border pt-5">
-                {PERMISOS.atenderConsulta(usuario.rol) && activa && enSala && (
+                {puedeAtender && activa && enSala && (
                   <Button asChild size="lg">
                     <Link to={`/consulta/${cita.id}`}>
                       <Stethoscope />
@@ -279,9 +273,14 @@ export function CitaDetalle({ citaId, alCerrar }: { citaId: string | null; alCer
                     </Link>
                   </Button>
                 )}
-                {PERMISOS.atenderConsulta(usuario.rol) && activa && !enSala && (
+                {puedeAtender && activa && !enSala && (
                   <p className="rounded-xl bg-muted px-4 py-3 text-sm text-muted-foreground">
                     Recepción debe registrar la llegada y generar el pase para iniciar la consulta.
+                  </p>
+                )}
+                {puedeOperar && (
+                  <p className="rounded-xl bg-muted px-4 py-3 text-sm text-muted-foreground">
+                    La asistencia se registra cuando el médico cierra la consulta.
                   </p>
                 )}
                 <Button asChild variant="secondary">
