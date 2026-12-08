@@ -1,7 +1,8 @@
 import { generarBaseDatos } from '@/mocks/generador'
+import { VERSION_ESQUEMA } from '@/mocks/version'
 import { migrarBaseDatos } from '@/services/db'
 
-describe('migración de datos v4 → v5', () => {
+describe('migración de datos v4 al esquema actual', () => {
   it('conserva los datos y actualiza nombres, correos y campos de control', () => {
     const viejo = structuredClone(generarBaseDatos({ hoy: new Date(2026, 11, 8), pacientes: 5 }))
     viejo.version = 4
@@ -19,7 +20,7 @@ describe('migración de datos v4 → v5', () => {
 
     const migrado = migrarBaseDatos(viejo)
     expect(migrado).not.toBeNull()
-    expect(migrado!.version).toBe(5)
+    expect(migrado!.version).toBe(VERSION_ESQUEMA)
     expect(migrado!.clinica.nombre).toBe('Clínica MediCore')
     expect(migrado!.clinica.correo).toBe('contacto@medicore.mx')
     expect(migrado!.clinica.controlLlegadaDesde).toBeTruthy()

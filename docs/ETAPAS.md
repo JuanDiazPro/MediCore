@@ -308,3 +308,4 @@ Cada etapa se sube directo a `main` (sin ramas ni PR, por decisión del equipo) 
 - 2026-11-17: El equipo decide trabajar directo en `main`, sin ramas ni PR.
 - 2026-11-18: Etapas 2 a 9 terminadas. Pendientes opcionales: modo oscuro y Playwright.
 - 2026-12-08: Etapa 10 terminada. La interfaz pasa a modo producción, se agrega auditoría, control de llegada, arqueo y archivado, con separación estricta de roles.
+- 2026-12-08: Se sube `VERSION_ESQUEMA` a 6 para reiniciar los datos de demostración antes de la presentación.
