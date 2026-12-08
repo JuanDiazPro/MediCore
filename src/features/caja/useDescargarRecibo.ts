@@ -2,7 +2,7 @@ import { toast } from '@/components/ui/toast'
 import { useClinica, useMedicos, usePacientesIndice, useServicios } from '@/hooks/useCatalogos'
 import type { Pago } from '@/types'
 
-/** Genera y descarga el recibo simulado (con folio y marca DEMO). */
+/** Genera y descarga el recibo de pago. */
 export function useDescargarRecibo() {
   const { data: clinica } = useClinica()
   const { porId: pacientes } = usePacientesIndice()
@@ -20,7 +20,7 @@ export function useDescargarRecibo() {
         servicio: servicios.get(pago.servicioId),
         medico: medicos.get(pago.medicoId),
       }),
-      `recibo-DEMO-${pago.folio}.pdf`,
+      `recibo-${pago.folio}.pdf`,
     )
   }
 }

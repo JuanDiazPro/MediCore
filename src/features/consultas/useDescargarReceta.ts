@@ -12,8 +12,8 @@ export function useDescargarReceta() {
     const { crearRecetaPdf, descargar } = await import('@/lib/pdf')
     descargar(
       crearRecetaPdf({ clinica, medico, paciente, consulta }),
-      `receta-DEMO-${paciente.apellidos.split(' ')[0].toLowerCase()}-${consulta.fecha.slice(0, 10)}.pdf`,
+      `receta-${paciente.apellidos.split(' ')[0].toLowerCase()}-${consulta.fecha.slice(0, 10)}.pdf`,
     )
-    toast.exito('Receta descargada', 'Lleva la marca de agua "DEMO, sin validez".')
+    toast.exito('Receta descargada', 'El documento se guardó correctamente.')
   }
 }

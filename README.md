@@ -1,27 +1,27 @@
 # MediCore
 
-> ⚠️ **Prototipo demostrativo.** Todos los datos (pacientes, médicos, citas, expedientes y pagos) son **ficticios**. No se procesa ni almacena información médica real.
+**MediCore** es una plataforma SaaS para la gestión integral de clínicas privadas: agenda de citas, expediente clínico electrónico, consultas, seguimiento activo de pacientes, caja, facturación y reportes. Es un proyecto de **Yocoyasoft**.
 
-**MediCore** es una plataforma SaaS para la gestión integral de clínicas privadas: agenda de citas, expediente clínico electrónico, consultas, seguimiento activo de pacientes, caja y reportes. Es un proyecto de **Yocoyasoft**.
-
-- 🌐 **Demo:** https://juandiazpro.github.io/MediCore/
-- 🎤 **Guion de presentación:** [`docs/GUION-DEMO.md`](docs/GUION-DEMO.md)
+- 🌐 **Sitio:** https://juandiazpro.github.io/MediCore/
+- 🎤 **Guion de presentación:** [`docs/GUION-PRESENTACION.md`](docs/GUION-PRESENTACION.md)
 - 🗺️ **Plan de construcción:** [`docs/ETAPAS.md`](docs/ETAPAS.md)
 - 📄 **Documentación:** [`docs/`](docs/)
+
+> **Nota de desarrollo:** esta instalación funciona con datos simulados y almacenamiento local. No debe usarse para registrar información médica real. Las credenciales están en [`credenciales.txt`](credenciales.txt).
 
 ![Tablero de administración](docs/capturas/tablero.png)
 
 ## Cómo probarlo
 
-Entra al demo y elige un rol (la contraseña de todos es `demo123`):
+Entra al sistema con uno de los 3 usuarios autorizados:
 
-| Rol            | Usuario                   | Qué puede hacer                                       |
-| -------------- | ------------------------- | ----------------------------------------------------- |
-| Administración | `admin@demo.medicore`     | Todo: tablero, reportes, configuración, caja y agenda |
-| Médico         | `medico@demo.medicore`    | Su agenda, sus pacientes, consultas y recetas         |
-| Recepción      | `recepcion@demo.medicore` | Agenda de todos, pacientes, cobros y recordatorios    |
+| Rol            | Usuario                 | Contraseña       | Qué puede hacer                                     |
+| -------------- | ----------------------- | ---------------- | --------------------------------------------------- |
+| Administración | `admin@medicore.mx`     | `Admin2026!`     | Todo: tablero, reportes, facturación, configuración |
+| Médico         | `medico@medicore.mx`    | `Medico2026!`    | Su agenda, sus pacientes, consultas y recetas       |
+| Recepción      | `recepcion@medicore.mx` | `Recepcion2026!` | Agenda de todos, pacientes, llegadas, cobros        |
 
-Los cambios se guardan solo en tu navegador. El botón **Reiniciar demo** regresa a los datos de ejemplo.
+Los cambios se guardan en este navegador y se comparten entre pestañas. En **Configuración → Avanzado** se pueden restablecer los datos.
 
 ## Módulos
 
@@ -31,10 +31,11 @@ Los cambios se guardan solo en tu navegador. El botón **Reiniciar demo** regres
 | Agenda                | Día, semana y mes; color por médico; arrastrar y soltar con validación de empalmes y horario |
 | Pacientes             | Búsqueda, filtros, alta y edición, ficha con pestañas                                        |
 | Expediente y consulta | Historia clínica, nota SOAP, CIE-10, receta en PDF, línea de tiempo y bitácora               |
-| Seguimiento           | Controles vencidos, recordatorios simulados (WhatsApp, SMS, correo), campañas y bandeja      |
-| Caja                  | Cobros, recibo en PDF con folio y corte del día                                              |
+| Seguimiento           | Controles vencidos, recordatorios (WhatsApp, SMS, correo), campañas y bandeja                |
+| Caja                  | Cobros, recibo en PDF con folio, corte del día y arqueo                                      |
 | Reportes              | Ingresos por médico y servicio, inasistencias por mes, exportación a PDF                     |
-| Configuración         | Datos de la clínica, horarios de los médicos, servicios y precios                            |
+| Facturación           | Cuentas para el contador en PDF/Excel, auditoría operativa y arqueos                         |
+| Configuración         | Datos de la clínica, horarios, servicios, archivo de citas y restablecimiento de datos       |
 
 | Agenda                              | Consulta                                    | Seguimiento                                   |
 | ----------------------------------- | ------------------------------------------- | --------------------------------------------- |
@@ -60,9 +61,10 @@ Cada push a `main` corre lint, formato, pruebas y build en GitHub Actions y publ
 
 ## Cómo está hecho
 
-- **Sin servidor:** una capa de servicios simulada (`src/services/*/*.mock.ts`) responde con 300 a 800 ms de latencia y guarda en `localStorage`. Para el producto real solo se cambia `src/services/index.ts`.
-- **Datos semilla deterministas** con Faker `es_MX`: 1 clínica, 6 médicos, 250 pacientes y 6 meses de citas, consultas y pagos. Incluyen el escenario de la demo: la inasistencia baja de ~22 % a ~8 % al activar los recordatorios.
-- **Stack:** TypeScript · React · Vite · Tailwind CSS · shadcn/ui (Radix) · Lucide · React Router (HashRouter) · TanStack Query · Zustand · React Hook Form + Zod · FullCalendar · Recharts · date-fns · jsPDF · Vitest + Testing Library · ESLint + Prettier.
+- **Sin servidor:** una capa de servicios (`src/services/*/*.mock.ts`) responde con latencia simulada y guarda en `localStorage`. Para conectar un backend real solo se cambia `src/services/index.ts`.
+- **Datos semilla deterministas** con Faker `es_MX`: 1 clínica, 6 médicos, 250 pacientes y 6 meses de citas, consultas y pagos, más una muestra histórica para el archivado.
+- **Control operativo:** pase de llegada con folio, foto opcional, validación del médico, auditoría de cuentas y arqueo de caja.
+- **Stack:** TypeScript · React · Vite · Tailwind CSS · shadcn/ui (Radix) · Lucide · React Router (HashRouter) · TanStack Query · Zustand · React Hook Form + Zod · FullCalendar · Recharts · date-fns · jsPDF · write-excel-file · Vitest + Testing Library · ESLint + Prettier.
 
 ## Equipo
 

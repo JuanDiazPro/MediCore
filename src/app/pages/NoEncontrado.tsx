@@ -17,7 +17,7 @@ export function NoEncontrado() {
           <div className="space-y-2">
             <p className="text-sm font-semibold text-brand-hover">Error 404</p>
             <h1 className="text-2xl sm:text-3xl">Página no encontrada</h1>
-            <p className="text-muted-foreground">La dirección que buscas no existe en el demo.</p>
+            <p className="text-muted-foreground">La dirección que buscas no existe o cambió.</p>
           </div>
           <Button asChild>
             <Link to="/">

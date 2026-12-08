@@ -11,7 +11,7 @@ export function SinPermiso() {
       <Vacio
         icono={Lock}
         titulo="Tu rol no tiene acceso a este módulo"
-        descripcion="Cierra sesión y entra con otro usuario demo para explorarlo."
+        descripcion="Inicia sesión con un usuario autorizado para acceder a esta sección."
         accion={
           <Button asChild size="sm">
             <Link to="/tablero">Ir al tablero</Link>

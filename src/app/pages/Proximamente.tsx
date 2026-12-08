@@ -12,7 +12,7 @@ export function Proximamente({ titulo }: { titulo?: string }) {
         <Vacio
           icono={Hammer}
           titulo="Próximamente"
-          descripcion="Este módulo se construye en una etapa posterior del prototipo."
+          descripcion="Este módulo estará disponible próximamente."
         />
       </Card>
     </>

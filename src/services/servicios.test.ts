@@ -20,14 +20,22 @@ beforeEach(() => {
   establecerBD(generarBaseDatos({ hoy: HOY, pacientes: 40 }))
 })
 
-describe('authService (simulado)', () => {
-  it('acepta los usuarios demo con "demo123"', async () => {
-    const u = await authService.iniciarSesion('MEDICO@demo.medicore ', 'demo123')
+describe('authService', () => {
+  it('acepta a los 3 usuarios autorizados', async () => {
+    const u = await authService.iniciarSesion('MEDICO@medicore.mx ', 'Medico2026!')
     expect(u.rol).toBe('medico')
     expect(u.medicoId).toBe('med-01')
+    const usuarios = await authService.listarUsuarios()
+    expect(usuarios).toHaveLength(3)
+    expect(usuarios.map((x) => x.correo).sort()).toEqual([
+      'admin@medicore.mx',
+      'medico@medicore.mx',
+      'recepcion@medicore.mx',
+    ])
   })
-  it('rechaza contraseñas incorrectas', async () => {
-    await expect(authService.iniciarSesion('admin@demo.medicore', 'x')).rejects.toThrow(
+  it('rechaza contraseñas y correos incorrectos', async () => {
+    await expect(authService.iniciarSesion('admin@medicore.mx', 'x')).rejects.toThrow(/incorrectos/)
+    await expect(authService.iniciarSesion('otro@medicore.mx', 'Admin2026!')).rejects.toThrow(
       /incorrectos/,
     )
   })
@@ -50,8 +58,8 @@ describe('pacientesService', () => {
     const nuevo = await pacientesService.crear({
       ...base,
       nombre: 'Prueba',
-      apellidos: 'Demo Uno',
-      correo: 'prueba@demo.medicore',
+      apellidos: 'Prueba Uno',
+      correo: 'prueba@pacientes.medicore.mx',
     })
     expect((await pacientesService.obtener(nuevo.id)).nombre).toBe('Prueba')
     expect(await pacientesService.bitacora(nuevo.id)).toHaveLength(1)
@@ -104,6 +112,8 @@ describe('citasService', () => {
 
   it('al registrar la consulta la cita pasa a "asistió"', async () => {
     const [cita] = await citasService.listar({ estados: ['pendiente', 'confirmada'] })
+    const llegada = await citasService.registrarLlegada(cita.id)
+    await citasService.validarPase(cita.id, llegada.pase!)
     await consultasService.registrar({
       citaId: cita.id,
       subjetivo: 's',

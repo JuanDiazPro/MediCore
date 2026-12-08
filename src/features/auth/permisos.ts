@@ -7,6 +7,7 @@ export type Modulo =
   | 'seguimiento'
   | 'caja'
   | 'reportes'
+  | 'facturacion'
   | 'configuracion'
   | 'acerca'
 
@@ -19,6 +20,7 @@ export const MODULOS_POR_ROL: Record<Rol, Modulo[]> = {
     'seguimiento',
     'caja',
     'reportes',
+    'facturacion',
     'configuracion',
     'acerca',
   ],
@@ -37,4 +39,8 @@ export const PERMISOS = {
   editarExpediente: (rol: Rol) => rol === 'medico' || rol === 'admin',
   cobrar: (rol: Rol) => rol === 'admin' || rol === 'recepcion',
   enviarCampanas: (rol: Rol) => rol === 'admin' || rol === 'recepcion',
+  registrarLlegada: (rol: Rol) => rol === 'admin' || rol === 'recepcion',
+  validarPase: (rol: Rol) => rol === 'medico' || rol === 'admin',
+  verFacturacion: (rol: Rol) => rol === 'admin',
+  archivarCitas: (rol: Rol) => rol === 'admin',
 }

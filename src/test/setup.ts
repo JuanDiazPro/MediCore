@@ -31,3 +31,9 @@ Object.defineProperty(globalThis, 'localStorage', {
   configurable: true,
   writable: true,
 })
+
+Object.defineProperty(globalThis, 'sessionStorage', {
+  value: new AlmacenMemoria(),
+  configurable: true,
+  writable: true,
+})

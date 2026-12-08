@@ -8,6 +8,6 @@ export interface ClinicaService {
   listarServicios(): Promise<Servicio[]>
   crearServicio(datos: Omit<Servicio, 'id'>): Promise<Servicio>
   actualizarServicio(id: string, cambios: Partial<Omit<Servicio, 'id'>>): Promise<Servicio>
-  /** Borra todos los cambios del demo y regenera los datos semilla. */
-  reiniciarDemo(): Promise<void>
+  /** Restablece la base local a los datos iniciales de la clínica. */
+  restablecerDatos(): Promise<void>
 }

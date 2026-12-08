@@ -17,6 +17,20 @@ export const consultasService: ConsultasService = {
         .sort((a, b) => b.fecha.localeCompare(a.fecha)),
     )
   },
+  async listarTodas(filtro = {}) {
+    await simularLatencia()
+    return structuredClone(
+      (await obtenerBD()).consultas
+        .filter(
+          (c) =>
+            (!filtro.desde || c.fecha >= filtro.desde) &&
+            (!filtro.hasta || c.fecha < filtro.hasta) &&
+            (!filtro.medicoId || c.medicoId === filtro.medicoId) &&
+            (!filtro.pacienteId || c.pacienteId === filtro.pacienteId),
+        )
+        .sort((a, b) => b.fecha.localeCompare(a.fecha)),
+    )
+  },
   async obtenerPorCita(citaId) {
     await simularLatencia()
     const c = (await obtenerBD()).consultas.find((x) => x.citaId === citaId)
@@ -27,7 +41,14 @@ export const consultasService: ConsultasService = {
     const bd = await obtenerBD()
     const cita = bd.citas.find((c) => c.id === datos.citaId)
     if (!cita) throw new ErrorServicio('Cita no encontrada.')
+    if (cita.archivada) throw new ErrorServicio('La cita está archivada.')
     if (cita.estado === 'cancelada') throw new ErrorServicio('La cita está cancelada.')
+    if (bd.clinica.exigirPase && !cita.llegadaEn) {
+      throw new ErrorServicio('La cita no tiene llegada registrada. Recepción debe registrarla.')
+    }
+    if (bd.clinica.exigirPase && !cita.paseValidadoEn) {
+      throw new ErrorServicio('Valida el pase del paciente antes de registrar la consulta.')
+    }
     if (bd.consultas.some((c) => c.citaId === cita.id)) {
       throw new ErrorServicio('Esta cita ya tiene una consulta registrada.')
     }

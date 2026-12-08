@@ -98,9 +98,7 @@ export function CobroFormulario({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Registrar cobro</DialogTitle>
-          <DialogDescription>
-            Al guardar se descarga el recibo simulado con marca DEMO.
-          </DialogDescription>
+          <DialogDescription>Al guardar se descarga el recibo de pago con folio.</DialogDescription>
         </DialogHeader>
         <form noValidate onSubmit={enviar} className="flex flex-col gap-4">
           <Campo etiqueta="Paciente" htmlFor="co-paciente" error={errors.pacienteId?.message}>

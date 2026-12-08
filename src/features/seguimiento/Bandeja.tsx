@@ -18,7 +18,7 @@ const TIPO: Record<Mensaje['tipo'], string> = {
   campana: 'Campaña',
 }
 
-/** Historial simulado de mensajes enviados. */
+/** Historial de mensajes enviados. */
 export function Bandeja({ pacienteId }: { pacienteId?: string }) {
   const mensajes = useMensajes(pacienteId)
   const { porId: pacientes } = usePacientesIndice()

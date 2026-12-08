@@ -1,7 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { CLAVES } from '@/hooks/useCatalogos'
-import { consultasService, type NuevaConsulta } from '@/services'
+import { consultasService, type FiltroConsultas, type NuevaConsulta } from '@/services'
+
+export function useConsultasTodas(filtro: FiltroConsultas = {}, habilitado = true) {
+  return useQuery({
+    queryKey: [...CLAVES.consultas, 'todas', filtro],
+    queryFn: () => consultasService.listarTodas(filtro),
+    enabled: habilitado,
+  })
+}
 
 export function useConsultasPaciente(pacienteId: string) {
   return useQuery({

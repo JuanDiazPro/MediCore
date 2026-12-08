@@ -35,7 +35,7 @@ export function Reportes() {
     [desde, hasta],
   )
   const pagos = usePagos(rango)
-  const citas = useCitas(rango)
+  const citas = useCitas({ ...rango, incluirArchivadas: true })
   const { data: clinica } = useClinica()
   const { porId: medicos } = useMedicos()
   const { porId: servicios } = useServicios()
@@ -90,7 +90,7 @@ export function Reportes() {
         ['Concepto', 'Ingresos'],
         filas,
       ),
-      `reporte-DEMO-${desde}-a-${hasta}.pdf`,
+      `reporte-${desde}-a-${hasta}.pdf`,
     )
   }
 

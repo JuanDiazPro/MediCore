@@ -1,18 +1,39 @@
 import { useMemo, useState } from 'react'
 import { addDays, format, parseISO, startOfDay } from 'date-fns'
-import { Banknote, CreditCard, FileDown, Landmark, Plus, Receipt, Wallet } from 'lucide-react'
+import {
+  Banknote,
+  CheckCircle2,
+  CreditCard,
+  FileDown,
+  Landmark,
+  Plus,
+  Receipt,
+  Scale,
+  Wallet,
+} from 'lucide-react'
+import { useSearchParams } from 'react-router'
 
 import { Cargando, ErrorCarga, Vacio } from '@/components/layout/Estados'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { StatCard } from '@/components/layout/StatCard'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Label } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { toast } from '@/components/ui/toast'
 import { useCitas } from '@/features/agenda/useCitas'
 import { CobroFormulario, type CobroInicial } from '@/features/caja/CobroFormulario'
 import { TablaPagos } from '@/features/caja/TablaPagos'
-import { usePagos } from '@/features/caja/usePagos'
+import { useArqueos, useGuardarArqueo, usePagos } from '@/features/caja/usePagos'
 import { useClinica, useMedicos, usePacientesIndice, useServicios } from '@/hooks/useCatalogos'
 import { calcularCorte } from '@/lib/caja'
 import { ETIQUETA_METODO } from '@/lib/estados'
@@ -26,16 +47,23 @@ const ICONO_METODO: Record<MetodoPago, typeof Banknote> = {
 }
 
 export function Caja() {
+  const [params] = useSearchParams()
   const [dia, setDia] = useState(() => format(new Date(), 'yyyy-MM-dd'))
-  const [cobro, setCobro] = useState<CobroInicial | null>(null)
+  const [cobro, setCobro] = useState<CobroInicial | null>(() =>
+    params.get('cobrar') === '1' ? {} : null,
+  )
+  const [arqueoAbierto, setArqueoAbierto] = useState(false)
+  const [contado, setContado] = useState('')
   const rango = useMemo(() => {
     const inicio = startOfDay(parseISO(dia))
     return { desde: inicio.toISOString(), hasta: addDays(inicio, 1).toISOString() }
   }, [dia])
 
   const pagos = usePagos(rango)
-  const citas = useCitas({ ...rango, estados: ['asistio'] })
+  const citas = useCitas(rango)
   const pagosDeCitas = usePagos({ desde: rango.desde })
+  const arqueos = useArqueos()
+  const guardarArqueo = useGuardarArqueo()
   const { data: clinica } = useClinica()
   const { porId: pacientes } = usePacientesIndice()
   const { porId: servicios } = useServicios()
@@ -46,7 +74,12 @@ export function Caja() {
     () => new Set((pagosDeCitas.data ?? []).map((p) => p.citaId).filter(Boolean)),
     [pagosDeCitas.data],
   )
-  const porCobrar = (citas.data ?? []).filter((c) => !cobradas.has(c.id))
+  const porCobrar = (citas.data ?? []).filter(
+    (c) =>
+      c.estado !== 'cancelada' && (c.estado === 'asistio' || !!c.llegadaEn) && !cobradas.has(c.id),
+  )
+  const arqueo = (arqueos.data ?? []).find((a) => a.fecha === dia)
+  const diferencia = Number(contado || 0) - corte.porMetodo.efectivo.total
 
   const descargarCorte = async () => {
     if (!clinica) return
@@ -69,7 +102,35 @@ export function Caja() {
         ['Método', 'Cobros', 'Total'],
         filas,
       ),
-      `corte-DEMO-${dia}.pdf`,
+      `corte-${dia}.pdf`,
+    )
+  }
+
+  const abrirArqueo = () => {
+    setContado(String(arqueo?.contado ?? corte.porMetodo.efectivo.total))
+    setArqueoAbierto(true)
+  }
+
+  const cerrarCaja = () => {
+    const valor = Number(contado)
+    if (!Number.isFinite(valor) || valor < 0) {
+      toast.error('Escribe un monto válido para el efectivo contado.')
+      return
+    }
+    guardarArqueo.mutate(
+      { fecha: dia, contado: valor },
+      {
+        onSuccess: (a) => {
+          toast.exito(
+            'Cierre de caja guardado',
+            a.diferencia === 0
+              ? 'La caja cuadra con el efectivo esperado.'
+              : `Diferencia de ${formatearMoneda(a.diferencia)}.`,
+          )
+          setArqueoAbierto(false)
+        },
+        onError: (e) => toast.error('No se pudo guardar el cierre', e.message),
+      },
     )
   }
 
@@ -203,6 +264,45 @@ export function Caja() {
               </li>
             </ul>
           </Card>
+
+          <Card>
+            <CardHeader className="flex-row items-center justify-between gap-3">
+              <div>
+                <CardTitle>Cierre de caja</CardTitle>
+                <CardDescription>Efectivo esperado contra el efectivo contado.</CardDescription>
+              </div>
+              <Button size="sm" variant="secondary" onClick={abrirArqueo}>
+                <Scale />
+                {arqueo ? 'Actualizar' : 'Cerrar caja'}
+              </Button>
+            </CardHeader>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl bg-muted p-3">
+                <p className="text-xs text-muted-foreground">Esperado</p>
+                <p className="font-bold text-navy">
+                  {formatearMoneda(corte.porMetodo.efectivo.total)}
+                </p>
+              </div>
+              <div className="rounded-2xl bg-muted p-3">
+                <p className="text-xs text-muted-foreground">Contado</p>
+                <p className="font-bold text-navy">
+                  {arqueo ? formatearMoneda(arqueo.contado) : '—'}
+                </p>
+              </div>
+              <div className="rounded-2xl bg-muted p-3">
+                <p className="text-xs text-muted-foreground">Diferencia</p>
+                <p
+                  className={
+                    arqueo && arqueo.diferencia !== 0
+                      ? 'font-bold text-red-600'
+                      : 'font-bold text-green-600'
+                  }
+                >
+                  {arqueo ? formatearMoneda(arqueo.diferencia) : '—'}
+                </p>
+              </div>
+            </div>
+          </Card>
         </div>
 
         <Card>
@@ -225,6 +325,58 @@ export function Caja() {
       </div>
 
       <CobroFormulario inicial={cobro} alCerrar={() => setCobro(null)} />
+
+      <Dialog open={arqueoAbierto} onOpenChange={setArqueoAbierto}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cierre de caja</DialogTitle>
+            <DialogDescription>
+              Captura el efectivo contado al final del día. La diferencia queda registrada para
+              auditoría.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="rounded-2xl bg-muted p-4">
+              <p className="text-xs text-muted-foreground">Efectivo esperado</p>
+              <p className="text-lg font-bold text-navy">
+                {formatearMoneda(corte.porMetodo.efectivo.total)}
+              </p>
+            </div>
+            <div className="rounded-2xl bg-muted p-4">
+              <p className="text-xs text-muted-foreground">Diferencia estimada</p>
+              <p
+                className={
+                  diferencia !== 0
+                    ? 'text-lg font-bold text-red-600'
+                    : 'text-lg font-bold text-green-600'
+                }
+              >
+                {formatearMoneda(diferencia)}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="arqueo-contado">Efectivo contado (MXN)</Label>
+            <Input
+              id="arqueo-contado"
+              type="number"
+              step="0.01"
+              min="0"
+              value={contado}
+              onChange={(e) => setContado(e.target.value)}
+            />
+          </div>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="secondary">Cancelar</Button>
+            </DialogClose>
+            <Button onClick={cerrarCaja} disabled={guardarArqueo.isPending}>
+              <CheckCircle2 />
+              {guardarArqueo.isPending ? 'Guardando…' : 'Guardar cierre'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   )
 }

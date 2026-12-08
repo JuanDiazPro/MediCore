@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Building2, Clock, Pencil, Plus, Save, Stethoscope, Tags } from 'lucide-react'
+import { Building2, Clock, Pencil, Plus, Save, Settings2, Stethoscope, Tags } from 'lucide-react'
 import { z } from 'zod'
 
 import { Cargando, ErrorCarga } from '@/components/layout/Estados'
@@ -21,6 +21,7 @@ import { Campo } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { toast } from '@/components/ui/toast'
+import { Avanzado } from '@/features/configuracion/Avanzado'
 import { DIAS } from '@/features/configuracion/horario'
 import { HorarioEditor } from '@/features/configuracion/HorarioEditor'
 import { useActualizarClinica, useGuardarServicio } from '@/features/configuracion/useConfiguracion'
@@ -113,7 +114,7 @@ function Medicos() {
       <CardHeader>
         <CardTitle>Médicos y horarios</CardTitle>
         <CardDescription>
-          Cédulas ficticias. El color identifica al médico en la agenda.
+          Cédula profesional. El color identifica al médico en la agenda.
         </CardDescription>
       </CardHeader>
       <ul className="divide-y divide-border">
@@ -351,6 +352,10 @@ export function Configuracion() {
             <Tags />
             Servicios y precios
           </TabsTrigger>
+          <TabsTrigger value="avanzado">
+            <Settings2 />
+            Avanzado
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="clinica">
           <DatosClinica />
@@ -360,6 +365,9 @@ export function Configuracion() {
         </TabsContent>
         <TabsContent value="servicios">
           <Servicios />
+        </TabsContent>
+        <TabsContent value="avanzado">
+          <Avanzado />
         </TabsContent>
       </Tabs>
     </>

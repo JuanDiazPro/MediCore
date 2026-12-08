@@ -61,3 +61,37 @@ export function useRecordatorioCita() {
     onSuccess: invalidar,
   })
 }
+
+export function useRegistrarLlegada() {
+  const invalidar = useInvalidarCitas()
+  return useMutation({
+    mutationFn: ({ id, foto }: { id: string; foto?: string }) =>
+      citasService.registrarLlegada(id, { foto }),
+    onSuccess: invalidar,
+  })
+}
+
+export function useValidarPase() {
+  const invalidar = useInvalidarCitas()
+  return useMutation({
+    mutationFn: ({ id, codigo }: { id: string; codigo: string }) =>
+      citasService.validarPase(id, codigo),
+    onSuccess: invalidar,
+  })
+}
+
+export function useArchivarCitas() {
+  const invalidar = useInvalidarCitas()
+  return useMutation({
+    mutationFn: ({ anio, archivar }: { anio: number; archivar: boolean }) =>
+      citasService.archivarPorAnio(anio, archivar),
+    onSuccess: invalidar,
+  })
+}
+
+export function useResumenArchivo() {
+  return useQuery({
+    queryKey: [...CLAVES.citas, 'archivo'],
+    queryFn: () => citasService.resumenArchivo(),
+  })
+}

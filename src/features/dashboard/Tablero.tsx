@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { addDays, format, startOfDay, startOfMonth, startOfWeek, subMonths } from 'date-fns'
 import { es } from 'date-fns/locale'
 import {
@@ -8,6 +8,7 @@ import {
   CalendarCheck,
   CalendarDays,
   CircleDollarSign,
+  FileDown,
   Gauge,
   Receipt,
   Stethoscope,
@@ -28,10 +29,12 @@ import { EstadoBadge, RecordatorioBadge } from '@/components/layout/EstadoBadge'
 import { IconCircle } from '@/components/layout/IconCircle'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { StatCard } from '@/components/layout/StatCard'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardHeader, CardTitle } from '@/components/ui/card'
 import { useUsuario } from '@/features/auth/sesion'
 import { useDatosTablero } from '@/features/dashboard/useDatosTablero'
+import { ExportarCuentasDialogo } from '@/features/facturacion/ExportarCuentasDialogo'
 import { usePlanes } from '@/features/seguimiento/useSeguimiento'
 import { useMedicos, usePacientesIndice, useServicios } from '@/hooks/useCatalogos'
 import { ETIQUETA_ROL } from '@/lib/estados'
@@ -132,6 +135,7 @@ function CitasDelDia({
 function TableroAdmin() {
   const r = useRangos()
   const d = useDatosTablero()
+  const [exportar, setExportar] = useState(false)
 
   const kpis = useMemo(() => {
     const hoy = d.citas.filter((c) => entre(c.inicio, r.hoy, r.manana) && c.estado !== 'cancelada')
@@ -192,6 +196,52 @@ function TableroAdmin() {
           detalle={`Mes pasado: ${formatearMonedaEntera(kpis.ingresosPasado)}`}
           tono={variacion >= 0 ? 'bueno' : 'neutro'}
         />
+      </div>
+
+      <Card className="flex-col gap-4 bg-navy text-white sm:flex-row sm:items-center">
+        <IconCircle icon={Receipt} className="bg-white/10 text-brand" />
+        <div className="flex-1">
+          <p className="text-lg font-bold">Cuentas listas para el contador</p>
+          <p className="text-sm text-white/70">
+            Exporta el periodo en PDF o Excel con pagos, cuentas por cobrar y resumen por médico.
+          </p>
+        </div>
+        <Button
+          size="lg"
+          variant="secondary"
+          className="border-white/30 bg-white/10 text-white hover:bg-white/20"
+          onClick={() => setExportar(true)}
+        >
+          <FileDown />
+          Exportar cuentas
+        </Button>
+      </Card>
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Button asChild variant="secondary" size="lg">
+          <Link to="/agenda?nueva=1">
+            <CalendarDays />
+            Nueva cita
+          </Link>
+        </Button>
+        <Button asChild variant="secondary" size="lg">
+          <Link to="/pacientes?nuevo=1">
+            <Users />
+            Nuevo paciente
+          </Link>
+        </Button>
+        <Button asChild variant="secondary" size="lg">
+          <Link to="/caja?cobrar=1">
+            <Receipt />
+            Registrar cobro
+          </Link>
+        </Button>
+        <Button asChild variant="secondary" size="lg">
+          <Link to="/facturacion">
+            <FileDown />
+            Facturación
+          </Link>
+        </Button>
       </div>
 
       {impacto && (
@@ -294,6 +344,8 @@ function TableroAdmin() {
           />
         </TarjetaGrafica>
       </div>
+
+      <ExportarCuentasDialogo abierto={exportar} alCerrar={() => setExportar(false)} />
     </div>
   )
 }
@@ -385,12 +437,16 @@ function PorAtender({ citas }: { citas: Cita[] }) {
                 </p>
               </div>
             </div>
-            <Button asChild size="sm">
-              <Link to={`/consulta/${c.id}`}>
-                <Stethoscope />
-                Atender
-              </Link>
-            </Button>
+            {c.llegadaEn ? (
+              <Button asChild size="sm">
+                <Link to={`/consulta/${c.id}`}>
+                  <Stethoscope />
+                  Atender
+                </Link>
+              </Button>
+            ) : (
+              <Badge variant="pendiente">Pendiente de llegada</Badge>
+            )}
           </li>
         )
       })}
@@ -409,7 +465,9 @@ function TableroRecepcion() {
       (c.estado === 'pendiente' || c.estado === 'confirmada'),
   )
   const cobradas = new Set(d.pagos.map((p) => p.citaId))
-  const porCobrar = hoy.filter((c) => c.estado === 'asistio' && !cobradas.has(c.id)).length
+  const porCobrar = hoy.filter(
+    (c) => (c.estado === 'asistio' || !!c.llegadaEn) && !cobradas.has(c.id),
+  ).length
   const porConfirmar = [...hoy, ...manana].filter((c) => c.estado === 'pendiente').length
   const sinRecordatorio = manana.filter((c) => !c.recordatorioEnviado).length
 
@@ -442,7 +500,7 @@ function TableroRecepcion() {
           </CardHeader>
           <div className="grid gap-3">
             <Button asChild>
-              <Link to="/agenda">
+              <Link to="/agenda?nueva=1">
                 <CalendarDays />
                 Agendar cita
               </Link>

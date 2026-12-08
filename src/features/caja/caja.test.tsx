@@ -41,8 +41,7 @@ it(
     expect(nuevo.citaId).toBeTruthy()
     const { descargar } = await import('@/lib/pdf')
     await waitFor(
-      () =>
-        expect(descargar).toHaveBeenCalledWith(expect.anything(), `recibo-DEMO-${nuevo.folio}.pdf`),
+      () => expect(descargar).toHaveBeenCalledWith(expect.anything(), `recibo-${nuevo.folio}.pdf`),
       {
         timeout: 8000,
       },

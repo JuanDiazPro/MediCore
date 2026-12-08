@@ -171,7 +171,7 @@ export function ExpedienteTab({ pacienteId }: { pacienteId: string }) {
   const usuario = useUsuario()
   const paciente = usePaciente(pacienteId)
   const consultas = useConsultasPaciente(pacienteId)
-  const citas = useCitas({ pacienteId })
+  const citas = useCitas({ pacienteId, incluirArchivadas: true })
   const pagos = usePagos({ pacienteId })
   const planes = usePlanes({ pacienteId, incluirCerrados: true })
   const bitacora = useQuery({

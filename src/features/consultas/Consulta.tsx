@@ -9,9 +9,11 @@ import {
   Download,
   FileText,
   HeartPulse,
+  LockKeyhole,
   Pill,
   Plus,
   ShieldAlert,
+  ShieldCheck,
   Stethoscope,
   Trash2,
 } from 'lucide-react'
@@ -26,7 +28,7 @@ import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/ca
 import { Campo, Textarea } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
-import { useCita } from '@/features/agenda/useCitas'
+import { useCita, useValidarPase } from '@/features/agenda/useCitas'
 import { PERMISOS } from '@/features/auth/permisos'
 import { useUsuario } from '@/features/auth/sesion'
 import { SinPermiso } from '@/features/auth/SinPermiso'
@@ -40,7 +42,7 @@ import { useConsultaDeCita, useRegistrarConsulta } from '@/features/consultas/us
 import { useDescargarReceta } from '@/features/consultas/useDescargarReceta'
 import { usePaciente } from '@/features/pacientes/usePacientes'
 import { PlanFormulario } from '@/features/seguimiento/PlanFormulario'
-import { useMedicos, useServicios } from '@/hooks/useCatalogos'
+import { useClinica, useMedicos, useServicios } from '@/hooks/useCatalogos'
 import { edad, fechaLarga, hora } from '@/lib/formato'
 import type { Consulta as TConsulta } from '@/types'
 
@@ -91,10 +93,14 @@ export function Consulta() {
   const paciente = usePaciente(cita.data?.pacienteId)
   const { porId: medicos } = useMedicos()
   const { porId: servicios } = useServicios()
+  const { data: clinica } = useClinica()
+  const validarPase = useValidarPase()
   const registrar = useRegistrarConsulta()
   const descargarReceta = useDescargarReceta()
   const [cerrada, setCerrada] = useState<TConsulta | null>(null)
   const [plan, setPlan] = useState(false)
+  const [codigo, setCodigo] = useState('')
+  const [errorPase, setErrorPase] = useState<string | null>(null)
 
   const form = useForm<DatosConsultaEntrada, unknown, DatosConsulta>({
     resolver: zodResolver(esquemaConsulta),
@@ -121,6 +127,101 @@ export function Consulta() {
   if (usuario.rol === 'medico' && c.medicoId !== usuario.medicoId) return <SinPermiso />
   const medico = medicos.get(c.medicoId)
   const consultaHecha = cerrada ?? previa.data
+  const requierePase = clinica?.exigirPase ?? true
+
+  if (!c.llegadaEn) {
+    return (
+      <Card className="mx-auto max-w-2xl items-center text-center">
+        <IconCircle icon={LockKeyhole} className="size-16 [&>svg]:size-8" />
+        <div>
+          <h1 className="text-2xl">Paciente sin llegada registrada</h1>
+          <p className="text-muted-foreground">
+            Recepción debe registrar la llegada y generar el pase antes de iniciar la consulta.
+          </p>
+        </div>
+        <Button asChild variant="secondary">
+          <Link to="/agenda">
+            <ArrowLeft />
+            Ir a la agenda
+          </Link>
+        </Button>
+      </Card>
+    )
+  }
+
+  if (requierePase && !c.paseValidadoEn) {
+    return (
+      <Card className="mx-auto max-w-2xl">
+        <div className="flex items-center gap-4">
+          {c.fotoLlegada ? (
+            <img
+              src={c.fotoLlegada}
+              alt={`Llegada de ${p.nombre}`}
+              className="size-16 rounded-2xl object-cover"
+            />
+          ) : (
+            <Avatar nombre={`${p.nombre} ${p.apellidos}`} className="size-16" />
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold text-brand-hover uppercase">Verificación de pase</p>
+            <h1 className="text-2xl">
+              {p.nombre} {p.apellidos}
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Confirma el código que aparece en el comprobante del paciente.
+            </p>
+          </div>
+          <Badge variant="pendiente">Pendiente</Badge>
+        </div>
+        <div className="rounded-2xl bg-muted p-5">
+          <label htmlFor="pase" className="text-sm font-semibold text-navy">
+            Código del pase
+          </label>
+          <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+            <Input
+              id="pase"
+              value={codigo}
+              onChange={(e) => {
+                setCodigo(e.target.value.toUpperCase().slice(0, 4))
+                setErrorPase(null)
+              }}
+              placeholder="Ej. 7K2F"
+              className="text-center text-xl font-bold tracking-[0.4em] uppercase sm:max-w-40"
+              autoComplete="off"
+            />
+            <Button
+              size="lg"
+              disabled={validarPase.isPending || codigo.trim().length < 4}
+              onClick={() =>
+                validarPase.mutate(
+                  { id: c.id, codigo },
+                  {
+                    onSuccess: () => {
+                      setCodigo('')
+                      setErrorPase(null)
+                    },
+                    onError: (e) => setErrorPase(e.message),
+                  },
+                )
+              }
+            >
+              <ShieldCheck />
+              {validarPase.isPending ? 'Validando…' : 'Validar pase'}
+            </Button>
+          </div>
+          {errorPase && (
+            <p role="alert" className="mt-3 text-sm font-medium text-red-600">
+              {errorPase}
+            </p>
+          )}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Si el paciente no trae el comprobante, recepción puede imprimirlo de nuevo desde la
+          agenda.
+        </p>
+      </Card>
+    )
+  }
 
   if (consultaHecha) {
     return (
@@ -328,7 +429,7 @@ export function Consulta() {
       <Seccion
         icono={Pill}
         titulo="Receta"
-        descripcion="Opcional. Se genera en PDF con marca DEMO."
+        descripcion="Opcional. Se genera en PDF al cerrar la consulta."
       >
         {meds.fields.length === 0 && (
           <p className="text-sm text-muted-foreground">Sin medicamentos.</p>

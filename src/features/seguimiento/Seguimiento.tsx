@@ -76,7 +76,7 @@ function CitasManana() {
               recordar.mutate(canal, {
                 onSuccess: (n) =>
                   toast.mensaje(
-                    `${n} recordatorios enviados por ${ETIQUETA_CANAL[canal]} (simulado)`,
+                    `${n} recordatorios enviados por ${ETIQUETA_CANAL[canal]}`,
                     'Los pacientes recibirán el aviso de su cita de mañana.',
                   ),
               })

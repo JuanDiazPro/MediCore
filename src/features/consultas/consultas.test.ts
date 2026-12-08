@@ -1,6 +1,6 @@
 import { esquemaConsulta } from '@/features/consultas/schemas'
 import { construirLineaTiempo } from '@/features/expediente/lineaTiempo'
-import { crearRecetaPdf, LEYENDA_DEMO } from '@/lib/pdf'
+import { crearRecetaPdf } from '@/lib/pdf'
 import { generarBaseDatos } from '@/mocks/generador'
 
 const base = {
@@ -47,11 +47,11 @@ describe('receta en PDF', () => {
   const paciente = bd.pacientes.find((p) => p.id === consulta.pacienteId)!
   const medico = bd.medicos.find((m) => m.id === consulta.medicoId)!
 
-  it('incluye datos de la receta y la marca de agua DEMO', () => {
+  it('incluye datos de la receta sin marcas de demostración', () => {
     const doc = crearRecetaPdf({ clinica: bd.clinica, medico, paciente, consulta })
     const contenido = doc.output()
     expect(doc.getNumberOfPages()).toBe(1)
-    expect(contenido).toContain(LEYENDA_DEMO)
+    expect(contenido).not.toContain('DEMO')
     expect(contenido).toContain(consulta.receta!.medicamentos[0].nombre)
     expect(contenido).toContain('Receta m')
   })

@@ -3,14 +3,14 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from '@/components/ui/toast'
 import { clinicaService } from '@/services'
 
-export function useReiniciarDemo() {
+export function useRestablecerDatos() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: () => clinicaService.reiniciarDemo(),
+    mutationFn: () => clinicaService.restablecerDatos(),
     onSuccess: async () => {
       await qc.resetQueries()
-      toast.exito('Demo reiniciado', 'Se restauraron los datos de ejemplo.')
+      toast.exito('Datos restablecidos', 'Se restauró la información inicial de la clínica.')
     },
-    onError: () => toast.error('No se pudo reiniciar el demo'),
+    onError: () => toast.error('No se pudieron restablecer los datos'),
   })
 }

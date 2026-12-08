@@ -1,28 +1,26 @@
 import { useState } from 'react'
-import { LogOut, Menu, RotateCcw } from 'lucide-react'
+import { LogOut, Menu } from 'lucide-react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
 
-import { DemoBanner } from '@/components/layout/DemoBanner'
+import { CentroNotificaciones } from '@/components/layout/CentroNotificaciones'
 import { Logo } from '@/components/layout/Logo'
 import { menuDeRol } from '@/components/layout/navegacion'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useSesion, useUsuario } from '@/features/auth/sesion'
-import { useReiniciarDemo } from '@/features/auth/useReiniciarDemo'
+import { useClinica } from '@/hooks/useCatalogos'
 import { ETIQUETA_ROL } from '@/lib/estados'
 import { iniciales } from '@/lib/formato'
 import { cn } from '@/lib/utils'
 
-function MenuLateral({ alNavegar }: { alNavegar?: () => void }) {
+function MenuLateral({
+  alNavegar,
+  clinicaNombre,
+}: {
+  alNavegar?: () => void
+  clinicaNombre: string
+}) {
   const usuario = useUsuario()
   return (
     <nav aria-label="Menú principal" className="flex flex-1 flex-col gap-1">
@@ -42,54 +40,21 @@ function MenuLateral({ alNavegar }: { alNavegar?: () => void }) {
           {etiqueta}
         </NavLink>
       ))}
+      <div className="mt-auto rounded-2xl bg-white/5 px-4 py-3">
+        <p className="text-xs font-semibold text-white/80">{clinicaNombre}</p>
+        <p className="mt-0.5 text-[11px] text-white/40">Yocoyasoft · v1.0.0</p>
+      </div>
     </nav>
-  )
-}
-
-function ReiniciarDemo({ compacto }: { compacto?: boolean }) {
-  const [abierto, setAbierto] = useState(false)
-  const reiniciar = useReiniciarDemo()
-  return (
-    <Dialog open={abierto} onOpenChange={setAbierto}>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => setAbierto(true)}
-        className={cn(compacto && 'px-3')}
-        aria-label="Reiniciar demo"
-      >
-        <RotateCcw />
-        <span className={cn(compacto && 'hidden md:inline')}>Reiniciar demo</span>
-      </Button>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>¿Reiniciar el demo?</DialogTitle>
-          <DialogDescription>
-            Se borrarán los cambios hechos en este navegador (citas, notas, cobros) y se restaurarán
-            los datos de ejemplo.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="secondary">Cancelar</Button>
-          </DialogClose>
-          <Button
-            disabled={reiniciar.isPending}
-            onClick={() => reiniciar.mutate(undefined, { onSettled: () => setAbierto(false) })}
-          >
-            {reiniciar.isPending ? 'Reiniciando…' : 'Sí, reiniciar'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   )
 }
 
 export function AppLayout() {
   const usuario = useUsuario()
+  const { data: clinica } = useClinica()
   const cerrar = useSesion((s) => s.cerrar)
   const navegar = useNavigate()
   const [menuMovil, setMenuMovil] = useState(false)
+  const clinicaNombre = clinica?.nombre ?? 'Clínica MediCore'
 
   const salir = () => {
     cerrar()
@@ -98,21 +63,18 @@ export function AppLayout() {
 
   return (
     <div className="flex min-h-svh flex-col">
-      <div className="sticky top-0 z-40">
-        <DemoBanner />
-      </div>
       <div className="flex flex-1">
         {/* Barra lateral fija (computadora) */}
-        <aside className="fixed top-9 bottom-0 left-0 hidden w-64 flex-col gap-8 bg-navy px-4 py-7 lg:flex">
+        <aside className="fixed top-0 bottom-0 left-0 hidden w-64 flex-col gap-8 bg-navy px-4 py-7 lg:flex">
           <div className="px-3">
             <Logo tone="light" />
+            <p className="mt-3 text-xs font-medium text-white/50">{clinicaNombre}</p>
           </div>
-          <MenuLateral />
-          <p className="px-3 text-xs text-white/50">Yocoyasoft · Prototipo</p>
+          <MenuLateral clinicaNombre={clinicaNombre} />
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
-          <header className="sticky top-9 z-30 flex items-center justify-between gap-3 border-b border-border/70 bg-background/90 px-4 py-3 backdrop-blur sm:px-6 lg:px-8">
+          <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border/70 bg-background/90 px-4 py-3 backdrop-blur sm:px-6 lg:px-8">
             <div className="flex items-center gap-3">
               <Dialog open={menuMovil} onOpenChange={setMenuMovil}>
                 <Button
@@ -132,18 +94,32 @@ export function AppLayout() {
                   <DialogTitle className="sr-only">Menú</DialogTitle>
                   <div className="px-3">
                     <Logo tone="light" />
+                    <p className="mt-3 text-xs font-medium text-white/50">{clinicaNombre}</p>
                   </div>
-                  <MenuLateral alNavegar={() => setMenuMovil(false)} />
+                  <MenuLateral
+                    alNavegar={() => setMenuMovil(false)}
+                    clinicaNombre={clinicaNombre}
+                  />
                 </DialogContent>
               </Dialog>
               <span className="lg:hidden">
                 <Logo className="[&>span:first-child]:size-8" />
               </span>
+              <span className="hidden text-sm font-semibold text-navy sm:inline">
+                {clinicaNombre}
+              </span>
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3">
-              <ReiniciarDemo compacto />
-              <div className="flex items-center gap-3 rounded-full bg-white py-1 pr-1 pl-1 shadow-soft sm:pr-4">
+              <span className="hidden items-center gap-2 rounded-full bg-success-soft px-3 py-1.5 text-xs font-semibold text-green-700 md:inline-flex">
+                <span className="relative flex size-2">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
+                  <span className="relative inline-flex size-2 rounded-full bg-success" />
+                </span>
+                Sistema en línea
+              </span>
+              <CentroNotificaciones />
+              <div className="flex items-center gap-2 rounded-full bg-white py-1 pr-1 pl-1 shadow-soft sm:gap-3 sm:pr-4">
                 <span className="grid size-9 place-items-center rounded-full bg-brand-soft text-sm font-bold text-brand-hover">
                   {iniciales(usuario.nombre)}
                 </span>

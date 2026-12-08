@@ -45,7 +45,7 @@ function FormularioRecordatorio({
   const enviar = useEnviarRecordatorio()
   const [canal, setCanal] = useState<CanalMensaje>('whatsapp')
   const [texto, setTexto] = useState(() =>
-    mensajeSugerido(paciente.nombre, clinica?.nombre ?? 'Clínica Integral Demo', plan),
+    mensajeSugerido(paciente.nombre, clinica?.nombre ?? 'Clínica MediCore', plan),
   )
   const destino = canal === 'correo' ? paciente.correo || 'sin correo' : paciente.telefono
 
@@ -61,7 +61,7 @@ function FormularioRecordatorio({
       {
         onSuccess: () => {
           toast.mensaje(
-            `${ETIQUETA_CANAL[canal]} enviado a ${paciente.nombre} (simulado)`,
+            `${ETIQUETA_CANAL[canal]} enviado a ${paciente.nombre}`,
             texto.trim().slice(0, 90) + (texto.length > 90 ? '…' : ''),
           )
           alCerrar()
@@ -120,7 +120,7 @@ function FormularioRecordatorio({
   )
 }
 
-/** Vista previa y envío SIMULADO de un recordatorio por WhatsApp, SMS o correo. */
+/** Vista previa y envío de un recordatorio por WhatsApp, SMS o correo. */
 export function RecordatorioDialogo({
   paciente,
   plan,
@@ -136,7 +136,7 @@ export function RecordatorioDialogo({
         <DialogHeader>
           <DialogTitle>Enviar recordatorio</DialogTitle>
           <DialogDescription>
-            Envío simulado: no se manda ningún mensaje real; queda registrado en la bandeja.
+            El mensaje queda registrado en la bandeja de la clínica.
           </DialogDescription>
         </DialogHeader>
         {paciente && (

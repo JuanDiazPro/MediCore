@@ -1,5 +1,14 @@
 import { Faker, base, es, es_MX } from '@faker-js/faker'
-import { addDays, addMinutes, isBefore, setHours, setMinutes, startOfDay, subDays } from 'date-fns'
+import {
+  addDays,
+  addMinutes,
+  differenceInCalendarDays,
+  isBefore,
+  setHours,
+  setMinutes,
+  startOfDay,
+  subDays,
+} from 'date-fns'
 
 import {
   CIE10,
@@ -39,6 +48,7 @@ const INASISTENCIA_ANTES = 0.22
 const INASISTENCIA_DESPUES = 0.08
 
 const pad = (n: number, largo = 3) => String(n).padStart(largo, '0')
+const ALFABETO_PASE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
 /** Quita acentos y espacios para armar correos ficticios. */
 const slug = (s: string) =>
@@ -129,12 +139,14 @@ export function generarBaseDatos(opciones: OpcionesGenerador = {}): BaseDatos {
   // Clínica
   const clinica = {
     id: 'cli-01',
-    nombre: 'Clínica Integral Demo',
+    nombre: 'Clínica MediCore',
     direccion: `${faker.location.street()} ${faker.location.buildingNumber()}, ${faker.location.city()}`,
     telefono: `55 ${faker.string.numeric(4)} ${faker.string.numeric(4)}`,
-    correo: 'contacto@demo.medicore',
+    correo: 'contacto@medicore.mx',
     horario: [...horario([1, 2, 3, 4, 5], '08:00', '20:00'), ...horario([6], '09:00', '14:00')],
     recordatoriosDesde: recordatoriosDesde.toISOString(),
+    controlLlegadaDesde: hoy.toISOString(),
+    exigirPase: true,
   }
 
   // Médicos
@@ -145,7 +157,7 @@ export function generarBaseDatos(opciones: OpcionesGenerador = {}): BaseDatos {
       id: `med-${pad(i + 1, 2)}`,
       nombre: `${sexo === 'female' ? 'Dra.' : 'Dr.'} ${nombre}`,
       especialidad: esp.nombre,
-      cedula: `DEMO-${faker.string.numeric(7)}`,
+      cedula: faker.string.numeric(7),
       color: esp.color,
       horario: HORARIOS_MEDICOS[i],
       activo: true,
@@ -200,7 +212,7 @@ export function generarBaseDatos(opciones: OpcionesGenerador = {}): BaseDatos {
       fechaNacimiento: fechaNacimiento.toISOString(),
       sexo,
       telefono: `55 ${faker.string.numeric(4)} ${faker.string.numeric(4)}`,
-      correo: `${slug(nombre)}.${slug(apellidos.split(' ')[0])}${i + 1}@demo.medicore`,
+      correo: `${slug(nombre)}.${slug(apellidos.split(' ')[0])}${i + 1}@pacientes.medicore.mx`,
       tipoSangre: faker.helpers.arrayElement(tiposSangre),
       alergias,
       medicoId,
@@ -287,6 +299,7 @@ export function generarBaseDatos(opciones: OpcionesGenerador = {}): BaseDatos {
               fin: finCita.toISOString(),
               estado,
               recordatorioEnviado,
+              archivada: false,
             }
             citas.push(cita)
 
@@ -343,6 +356,7 @@ export function generarBaseDatos(opciones: OpcionesGenerador = {}): BaseDatos {
                     { value: 'transferencia', weight: 2 },
                   ]),
                   fecha: cita.fin,
+                  registradoPor: 'Carlos Medina',
                 })
             }
           }
@@ -352,6 +366,69 @@ export function generarBaseDatos(opciones: OpcionesGenerador = {}): BaseDatos {
         }
       }
     })
+  }
+
+  // Control de llegada: las citas de hoy con consulta ya tienen pase validado.
+  // Algunas citas de hoy quedan "en sala" para demostrar la validación del médico.
+  for (const cita of citas) {
+    const inicio = new Date(cita.inicio)
+    if (differenceInCalendarDays(inicio, hoy) !== 0) continue
+    if (!isBefore(inicio, ahora)) continue
+    const medico = medicos.find((m) => m.id === cita.medicoId)
+    const tieneConsulta = consultas.some((c) => c.citaId === cita.id)
+    if (tieneConsulta || cita.estado === 'asistio') {
+      cita.llegadaEn = addMinutes(inicio, -12).toISOString()
+      cita.pase = faker.string.fromCharacters(ALFABETO_PASE, 4)
+      cita.registradaPor = 'Carlos Medina'
+      cita.paseValidadoEn = addMinutes(inicio, -6).toISOString()
+      cita.paseValidadoPor = medico?.nombre ?? 'Médico'
+    } else if (
+      (cita.estado === 'pendiente' || cita.estado === 'confirmada') &&
+      faker.number.float() < 0.4
+    ) {
+      cita.llegadaEn = addMinutes(inicio, -8).toISOString()
+      cita.pase = faker.string.fromCharacters(ALFABETO_PASE, 4)
+      cita.registradaPor = 'Carlos Medina'
+    }
+  }
+
+  // Muestra de citas de años anteriores para demostrar el archivado lógico.
+  let muestras = 0
+  let diaMuestra = startOfDay(subDays(hoy, 380))
+  while (muestras < 100 && diaMuestra < startOfDay(subDays(hoy, 60))) {
+    const diaSemana = diaMuestra.getDay() as DiaSemana
+    const medicosDelDia = medicos.filter((m) => m.horario.some((h) => h.dia === diaSemana))
+    if (medicosDelDia.length > 0) {
+      const medico = faker.helpers.arrayElement(medicosDelDia)
+      const turno = medico.horario.find((h) => h.dia === diaSemana)!
+      const indice = medicos.indexOf(medico)
+      const servicioId = faker.helpers.arrayElement(ESPECIALIDADES[indice].servicios)
+      const duracion = servicioPorId.get(servicioId)!.duracionMin
+      const minuto = faker.number.int({
+        min: aMinutos(turno.inicio),
+        max: Math.max(aMinutos(turno.inicio), aMinutos(turno.fin) - duracion),
+      })
+      const inicio = setMinutes(setHours(diaMuestra, 0), minuto)
+      const paciente = faker.helpers.arrayElement(pacientesPorMedico.get(medico.id) ?? pacientes)
+      citas.push({
+        id: `cit-${pad(citas.length + 1, 5)}`,
+        pacienteId: paciente.id,
+        medicoId: medico.id,
+        servicioId,
+        inicio: inicio.toISOString(),
+        fin: addMinutes(inicio, duracion).toISOString(),
+        estado: faker.helpers.weightedArrayElement<EstadoCita>([
+          { value: 'asistio', weight: 7 },
+          { value: 'no_asistio', weight: 2 },
+          { value: 'cancelada', weight: 1 },
+        ]),
+        recordatorioEnviado: true,
+        notas: 'Registro histórico de la clínica.',
+        archivada: false,
+      })
+      muestras++
+    }
+    diaMuestra = addDays(diaMuestra, 1)
   }
 
   // Planes de seguimiento: algunos vencidos, otros próximos y algunos cerrados.
@@ -380,24 +457,24 @@ export function generarBaseDatos(opciones: OpcionesGenerador = {}): BaseDatos {
       pacienteId: c.pacienteId,
       canal: faker.helpers.arrayElement(['whatsapp', 'whatsapp', 'sms', 'correo'] as const),
       tipo: 'recordatorio_cita',
-      texto: 'Le recordamos su cita en Clínica Integral Demo. Responda 1 para confirmar.',
+      texto: `Le recordamos su cita en ${clinica.nombre}. Responda 1 para confirmar.`,
       enviadoEn: subDays(new Date(c.inicio), 1).toISOString(),
       enviadoPor: 'Sistema (automático)',
     }))
 
   const usuarios: Usuario[] = [
-    { id: 'usr-admin', nombre: 'Sofía Ramírez', correo: 'admin@demo.medicore', rol: 'admin' },
+    { id: 'usr-admin', nombre: 'Sofía Ramírez', correo: 'admin@medicore.mx', rol: 'admin' },
     {
       id: 'usr-medico',
       nombre: medicos[0].nombre,
-      correo: 'medico@demo.medicore',
+      correo: 'medico@medicore.mx',
       rol: 'medico',
       medicoId: medicos[0].id,
     },
     {
       id: 'usr-recepcion',
       nombre: 'Carlos Medina',
-      correo: 'recepcion@demo.medicore',
+      correo: 'recepcion@medicore.mx',
       rol: 'recepcion',
     },
   ]
@@ -415,6 +492,7 @@ export function generarBaseDatos(opciones: OpcionesGenerador = {}): BaseDatos {
     mensajes,
     campanas: [],
     pagos,
+    arqueos: [],
     servicios: SERVICIOS_BASE.map((s) => ({ ...s })),
     bitacora: [],
   }

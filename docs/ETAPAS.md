@@ -268,7 +268,7 @@ Cada etapa se sube directo a `main` (sin ramas ni PR, por decisión del equipo) 
 - [ ] Modo oscuro (opcional). No se hizo; ver notas.
 - [x] Carga diferida por módulo y revisión de rendimiento.
 - [ ] Pruebas e2e con Playwright del flujo "agendar → atender → cobrar" (opcional, en CI). Sustituido por pruebas de integración; ver notas.
-- [x] `docs/GUION-DEMO.md`: guion de 5 a 7 minutos para presentar MediCore en la negociación.
+- [x] `docs/GUION-PRESENTACION.md`: guion de 5 a 7 minutos para presentar MediCore en la negociación.
 - [x] README final con capturas de pantalla.
 
 **Criterios de aceptación:** demo estable en GitHub Pages, sin errores en consola y con guion de presentación listo.
@@ -283,7 +283,21 @@ Cada etapa se sube directo a `main` (sin ramas ni PR, por decisión del equipo) 
 - **Modo oscuro:** no se hizo (era opcional); los colores ya están centralizados en `src/index.css` para agregarlo después.
 - **Playwright:** no se agregó (era opcional). En su lugar, `src/test/flujo.test.ts` prueba "agendar → atender → cobrar" sobre la capa de servicios y `src/features/caja/caja.test.tsx` prueba el cobro desde la interfaz.
 - **Datos vigentes cada día:** al abrir el demo otro día, si no hay cambios del usuario los datos se regeneran para hoy; si los hay, todas las fechas se recorren en semanas completas.
-- `docs/GUION-DEMO.md` con el guion de 5 a 7 minutos y preguntas frecuentes. README final con capturas en `docs/capturas/`.
+- `docs/GUION-PRESENTACION.md` con el guion de 5 a 7 minutos y preguntas frecuentes. README final con capturas en `docs/capturas/`.
+
+---
+
+## Etapa 10: modo producción y control operativo
+
+**Estado:** ✅ Terminada (2026-12-08)
+
+- Interfaz en modo producción: sin franja ni marcas DEMO; PDFs, recibos, recetas y reportes con acabado profesional.
+- Login por credenciales, sin accesos rápidos; 3 usuarios autorizados.
+- Sincronización de datos entre pestañas del mismo navegador.
+- Módulo de facturación con exportación PDF/Excel, auditoría y arqueos.
+- Pase de llegada con foto opcional, validación del médico y reglas de consulta.
+- Archivado lógico de citas por año y muestra histórica.
+- Migración de datos v4 → v5 conservando la información local.
 
 ---
 
@@ -293,3 +307,4 @@ Cada etapa se sube directo a `main` (sin ramas ni PR, por decisión del equipo) 
 - 2026-11-17: Etapa 1 terminada; se adopta el sistema visual nuevo (turquesa/azul marino, Inter).
 - 2026-11-17: El equipo decide trabajar directo en `main`, sin ramas ni PR.
 - 2026-11-18: Etapas 2 a 9 terminadas. Pendientes opcionales: modo oscuro y Playwright.
+- 2026-12-08: Etapa 10 terminada. La interfaz pasa a modo producción, se agrega facturación, control de llegada, auditoría, arqueo y archivado.

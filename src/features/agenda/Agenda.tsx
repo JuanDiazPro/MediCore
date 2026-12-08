@@ -72,9 +72,11 @@ export function Agenda() {
   const [verCanceladas, setVerCanceladas] = useState(false)
   const [rango, setRango] = useState<{ desde: string; hasta: string } | null>(null)
   const [detalle, setDetalle] = useState<string | null>(null)
-  const [nueva, setNueva] = useState<ValoresIniciales | null>(
-    pacienteInicial ? { pacienteId: pacienteInicial } : null,
-  )
+  const [nueva, setNueva] = useState<ValoresIniciales | null>(() => {
+    if (params.get('nueva'))
+      return { medicoId: usuario.rol === 'medico' ? usuario.medicoId : undefined }
+    return pacienteInicial ? { pacienteId: pacienteInicial } : null
+  })
   const calendario = useRef<FullCalendar>(null)
 
   const { data: medicos = [], porId: medicosPorId } = useMedicos()
@@ -264,7 +266,7 @@ export function Agenda() {
         alCambiar={(v) => {
           if (!v) {
             setNueva(null)
-            if (params.has('paciente')) setParams({}, { replace: true })
+            if (params.has('paciente') || params.has('nueva')) setParams({}, { replace: true })
           }
         }}
         iniciales={nueva ?? undefined}

@@ -71,7 +71,7 @@ export function PacienteFormulario({
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>{paciente ? 'Editar paciente' : 'Nuevo paciente'}</DialogTitle>
-          <DialogDescription>Usa solo datos ficticios: este es un demo.</DialogDescription>
+          <DialogDescription>Los campos marcados con * son obligatorios.</DialogDescription>
         </DialogHeader>
         <form noValidate onSubmit={enviar} className="grid gap-4 sm:grid-cols-2">
           <Campo etiqueta="Nombre(s)" htmlFor="p-nombre" error={errors.nombre?.message}>
@@ -117,7 +117,7 @@ export function PacienteFormulario({
             <Input
               id="p-correo"
               type="email"
-              placeholder="nombre@demo.medicore"
+              placeholder="nombre@correo.mx"
               aria-invalid={!!errors.correo}
               {...form.register('correo')}
             />

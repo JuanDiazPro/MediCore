@@ -49,7 +49,7 @@ export const clinicaService: ClinicaService = {
     persistir()
     return { ...servicio }
   },
-  async reiniciarDemo() {
+  async restablecerDatos() {
     await simularLatencia()
     await reiniciarBD()
   },

@@ -6,7 +6,7 @@ Guía para Claude (y para el equipo) al trabajar en este repositorio. Léela com
 
 **MediCore** es una plataforma SaaS para la gestión integral de clínicas privadas (agenda, expediente clínico electrónico, consultas, seguimiento activo de pacientes, caja y reportes), desarrollada por **Yocoyasoft** como proyecto escolar (materia de Negociación + área de software).
 
-Este repositorio contiene el **PROTOTIPO DEMOSTRATIVO**: un sitio estático publicado en **GitHub Pages**.
+Este repositorio contiene la **aplicación de MediCore** publicada en **GitHub Pages**. La interfaz se presenta en modo producción; por dentro sigue siendo un entorno local con datos simulados, pensado para demostración y desarrollo.
 
 Documentos fuente (en `docs/`):
 
@@ -17,17 +17,18 @@ Documentos fuente (en `docs/`):
 
 ## Reglas no negociables
 
-1. **Todo es simulado.** No hay backend, base de datos real ni servicios externos. Los datos se generan con Faker (`es_MX`) y se guardan en `localStorage`.
-2. **Nunca uses datos reales** de pacientes ni personas. Correos con dominio `@demo.medicore`; cédulas, CURP y teléfonos ficticios.
-3. **Nunca subas secretos** (tokens, llaves o contraseñas reales). Los usuarios demo tienen la contraseña pública `demo123` a propósito.
-4. Toda pantalla muestra la franja **"Versión demostrativa: datos ficticios"**. Recetas, recibos y reportes descargables llevan la marca de agua **DEMO**.
-5. Las pantallas **nunca** acceden a datos directamente: siempre pasan por la **capa de servicios** (`src/services/<entidad>/<entidad>.service.ts` define el contrato y `<entidad>.mock.ts` lo implementa con latencia simulada). Así el backend real se podrá conectar después sin tocar la UI.
+1. **Todo es local y simulado.** No hay backend, base de datos real ni servicios externos. Los datos se generan con Faker (`es_MX`) y se guardan en `localStorage`.
+2. **Nunca uses datos reales** de pacientes ni personas. Los correos internos son ficticios (`@medicore.mx`, `@pacientes.medicore.mx`); cédulas, CURP y teléfonos también.
+3. **Nunca subas secretos** (tokens, llaves o contraseñas reales). Las credenciales de `credenciales.txt` son de demostración y están a la vista a propósito.
+4. La interfaz se presenta en **modo producción**: sin franja ni marcas DEMO. Los datos siguen siendo simulados y no deben usarse con información real. Cualquier aviso de demostración, si se agrega, debe ser discreto y solo para documentación interna.
+5. **Control operativo:** toda consulta nueva requiere llegada registrada y pase validado por el médico. Las citas no se borran físicamente; se archivan por año.
+6. Las pantallas **nunca** acceden a datos directamente: siempre pasan por la **capa de servicios** (`src/services/<entidad>/<entidad>.service.ts` define el contrato y `<entidad>.mock.ts` lo implementa con latencia simulada). Así el backend real se podrá conectar después sin tocar la UI.
 
 ## Stack
 
-TypeScript · React · Vite · Tailwind CSS · shadcn/ui (Radix) · Lucide · React Router (**HashRouter**) · TanStack Query · Zustand · React Hook Form + Zod · @faker-js/faker (es_MX) · FullCalendar (**v6**) · Recharts · date-fns (locale `es`) · jsPDF · Vitest + Testing Library · Playwright (opcional) · ESLint + Prettier · GitHub Actions → GitHub Pages.
+TypeScript · React · Vite · Tailwind CSS · shadcn/ui (Radix) · Lucide · React Router (**HashRouter**) · TanStack Query · Zustand · React Hook Form + Zod · @faker-js/faker (es_MX) · FullCalendar (**v6**) · Recharts · date-fns (locale `es`) · jsPDF · write-excel-file · Vitest + Testing Library · Playwright (opcional) · ESLint + Prettier · GitHub Actions → GitHub Pages.
 
-Usa la versión estable vigente de cada paquete (excepción: FullCalendar se fija en la v6 porque la v7 cambió su API). Dependencias de apoyo ya aceptadas: `@hookform/resolvers`, `@radix-ui/*`, `class-variance-authority`, `clsx`, `tailwind-merge` y `tw-animate-css`. No agregues otras sin justificarlo en el commit.
+Usa la versión estable vigente de cada paquete (excepción: FullCalendar se fija en la v6 porque la v7 cambió su API). Dependencias de apoyo ya aceptadas: `@hookform/resolvers`, `@radix-ui/*`, `class-variance-authority`, `clsx`, `tailwind-merge`, `tw-animate-css` y `write-excel-file` (Excel real, carga diferida). No agregues otras sin justificarlo en el commit.
 
 ## Comandos (a partir de la Etapa 1)
 
@@ -55,7 +56,7 @@ npm run preview      # previsualizar el build
 src/
   app/          arranque, rutas, layout, providers
   components/   ui/ (shadcn), layout/, charts/
-  features/     auth, dashboard, agenda, pacientes, expediente, consultas, seguimiento, caja, reportes, configuracion
+  features/     auth, dashboard, agenda, pacientes, expediente, consultas, seguimiento, caja, reportes, facturacion, configuracion, notificaciones
   services/     contratos + implementación simulada (*.mock.ts)
   mocks/        generador de datos semilla (Faker con semilla fija) y catálogos (CIE-10 de ejemplo, servicios)
   types/        modelo de datos (Clinica, Usuario, Medico, Paciente, Cita, Consulta, Receta, PlanSeguimiento, Pago, Servicio)

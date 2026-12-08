@@ -28,6 +28,9 @@ const Tablero = lazy(() =>
 const Reportes = lazy(() =>
   import('@/features/reportes/Reportes').then((m) => ({ default: m.Reportes })),
 )
+const Facturacion = lazy(() =>
+  import('@/features/facturacion/Facturacion').then((m) => ({ default: m.Facturacion })),
+)
 const Configuracion = lazy(() =>
   import('@/features/configuracion/Configuracion').then((m) => ({ default: m.Configuracion })),
 )
@@ -116,6 +119,14 @@ export function AppRoutes() {
           element={
             <Modulo modulo="reportes">
               <Reportes />
+            </Modulo>
+          }
+        />
+        <Route
+          path="/facturacion"
+          element={
+            <Modulo modulo="facturacion">
+              <Facturacion />
             </Modulo>
           }
         />

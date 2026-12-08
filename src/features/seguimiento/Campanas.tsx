@@ -45,7 +45,7 @@ export function Campanas() {
       segmento: 'sin_visita_6m',
       canal: 'whatsapp',
       mensaje:
-        'Hola {nombre}, ya te toca tu revisión anual en Clínica Integral Demo. Agenda tu cita respondiendo este mensaje.',
+        'Hola {nombre}, ya te toca tu revisión anual en Clínica MediCore. Agenda tu cita respondiendo este mensaje.',
     },
   })
   const { errors } = form.formState
@@ -57,7 +57,7 @@ export function Campanas() {
     crear.mutate(d, {
       onSuccess: (c) =>
         toast.mensaje(
-          `Campaña "${c.nombre}" enviada (simulada)`,
+          `Campaña "${c.nombre}" enviada`,
           `${formatearNumero(c.destinatarios)} mensajes por ${ETIQUETA_CANAL[c.canal]}.`,
         ),
       onError: (e) => toast.error('No se pudo enviar', e.message),
@@ -69,7 +69,7 @@ export function Campanas() {
       <Card>
         <CardHeader>
           <CardTitle>Nueva campaña</CardTitle>
-          <CardDescription>Mensajes masivos simulados con segmentación básica.</CardDescription>
+          <CardDescription>Mensajes masivos con segmentación básica.</CardDescription>
         </CardHeader>
         <form noValidate onSubmit={enviar} className="flex flex-col gap-4">
           <Campo etiqueta="Nombre" htmlFor="cm-nombre" error={errors.nombre?.message}>

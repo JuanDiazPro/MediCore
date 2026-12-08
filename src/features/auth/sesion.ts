@@ -10,12 +10,15 @@ interface EstadoSesion {
   cerrar: () => void
 }
 
-/** Almacenamiento que no truena si el navegador bloquea localStorage. */
+/**
+ * La sesión vive en sessionStorage para que cada pestaña pueda tener un rol distinto
+ * mientras la base de datos se comparte en localStorage.
+ */
 const almacenSeguro = createJSONStorage(() => {
   try {
-    localStorage.setItem('medicore:prueba', '1')
-    localStorage.removeItem('medicore:prueba')
-    return localStorage
+    sessionStorage.setItem('medicore:prueba', '1')
+    sessionStorage.removeItem('medicore:prueba')
+    return sessionStorage
   } catch {
     const memoria = new Map<string, string>()
     return {

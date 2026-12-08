@@ -10,7 +10,7 @@ export function EstadoBadge({ estado }: { estado: EstadoCita }) {
 
 export function RecordatorioBadge() {
   return (
-    <Badge variant="default" title="Recordatorio enviado (simulado)">
+    <Badge variant="default" title="Recordatorio enviado">
       <BellRing aria-hidden />
       Recordatorio enviado
     </Badge>

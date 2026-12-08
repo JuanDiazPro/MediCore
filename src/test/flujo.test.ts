@@ -28,6 +28,8 @@ it('flujo de demo: recepción agenda, el médico atiende y recepción cobra', as
     inicio: setHours(dia, 15).toISOString(),
   })
   await citasService.cambiarEstado(cita.id, 'confirmada')
+  const llegada = await citasService.registrarLlegada(cita.id)
+  await citasService.validarPase(cita.id, llegada.pase!)
 
   // 2. El médico atiende y genera receta y plan de seguimiento
   const consulta = await consultasService.registrar({

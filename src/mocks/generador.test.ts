@@ -21,9 +21,9 @@ describe('generador de datos semilla', () => {
     expect(bd.medicos).toHaveLength(6)
     expect(bd.pacientes).toHaveLength(250)
     expect(bd.usuarios.map((u) => u.correo)).toEqual([
-      'admin@demo.medicore',
-      'medico@demo.medicore',
-      'recepcion@demo.medicore',
+      'admin@medicore.mx',
+      'medico@medicore.mx',
+      'recepcion@medicore.mx',
     ])
     expect(bd.citas.length).toBeGreaterThan(1500)
     expect(bd.consultas.length).toBeGreaterThan(500)
@@ -31,8 +31,10 @@ describe('generador de datos semilla', () => {
     expect(bd.pagos.length).toBeGreaterThan(bd.consultas.length - 40)
   })
 
-  it('solo usa correos ficticios @demo.medicore', () => {
-    expect(bd.pacientes.every((p) => p.correo.endsWith('@demo.medicore'))).toBe(true)
+  it('solo usa correos ficticios del dominio de pacientes', () => {
+    expect(bd.pacientes.every((p) => p.correo.endsWith('@pacientes.medicore.mx'))).toBe(true)
+    expect(bd.clinica.nombre).toBe('Clínica MediCore')
+    expect(JSON.stringify(bd).toLowerCase()).not.toContain('clínica integral demo')
   })
 
   it('cabe holgadamente en localStorage (< 3.2 MB)', () => {

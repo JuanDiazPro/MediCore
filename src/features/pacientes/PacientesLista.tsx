@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight, Phone, Plus, Search, UserRoundX } from 'lucide-react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { Avatar } from '@/components/layout/Avatar'
 import { Cargando, ErrorCarga, Vacio } from '@/components/layout/Estados'
@@ -23,12 +23,13 @@ const POR_PAGINA = 12
 export function PacientesLista() {
   const usuario = useUsuario()
   const navegar = useNavigate()
+  const [params] = useSearchParams()
   const esMedico = usuario.rol === 'medico'
   const [texto, setTexto] = useState('')
   const [medicoId, setMedicoId] = useState('')
   const [contacto, setContacto] = useState<FiltroContacto>('todos')
   const [pagina, setPagina] = useState(1)
-  const [nuevo, setNuevo] = useState(false)
+  const [nuevo, setNuevo] = useState(() => params.get('nuevo') === '1')
   const busqueda = useDebounce(texto)
   const { porId: medicos, data: listaMedicos = [] } = useMedicos()
 

@@ -24,6 +24,10 @@ export interface Clinica {
   horario: HorarioDia[]
   /** Fecha (ISO) desde la que la clínica activó los recordatorios automáticos. */
   recordatoriosDesde: string
+  /** Fecha (ISO) desde la que se exige pase de llegada para iniciar una consulta. */
+  controlLlegadaDesde: string
+  /** Si es true, el médico debe validar el pase antes de registrar la consulta. */
+  exigirPase: boolean
 }
 
 export interface Usuario {
@@ -82,6 +86,17 @@ export interface Cita {
   estado: EstadoCita
   recordatorioEnviado: boolean
   notas?: string
+  /** Control de llegada y pase de consulta. */
+  llegadaEn?: string
+  pase?: string
+  fotoLlegada?: string
+  registradaPor?: string
+  paseValidadoEn?: string
+  paseValidadoPor?: string
+  /** Borrado lógico: la cita se conserva pero no aparece en la operación diaria. */
+  archivada?: boolean
+  archivadaEn?: string
+  archivadaPor?: string
 }
 
 export interface SignosVitales {
@@ -174,6 +189,19 @@ export interface Pago {
   monto: number
   metodo: MetodoPago
   fecha: string
+  /** Usuario que registró el cobro (trazabilidad para auditoría). */
+  registradoPor?: string
+}
+
+export interface ArqueoCaja {
+  id: string
+  /** Día del corte en formato "yyyy-MM-dd". */
+  fecha: string
+  esperado: number
+  contado: number
+  diferencia: number
+  usuario: string
+  creadoEn: string
 }
 
 export interface Servicio {
@@ -211,6 +239,7 @@ export interface BaseDatos {
   mensajes: Mensaje[]
   campanas: Campana[]
   pagos: Pago[]
+  arqueos: ArqueoCaja[]
   servicios: Servicio[]
   bitacora: EntradaBitacora[]
 }
